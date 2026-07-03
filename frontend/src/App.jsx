@@ -43,7 +43,7 @@ import Blogs from './pages/Blogs';
 import StudentBlogs from './pages/StudentBlogs';
 
 function App() {
-  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID  || "983872631326-vcj7c03gjbr4rgm67s4um297837gk0mv.apps.googleusercontent.com";
 
   return (
     <GoogleOAuthProvider clientId={googleClientId || ""}>
