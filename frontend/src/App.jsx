@@ -21,13 +21,17 @@ import WhatsAppButton from './components/ui/WhatsAppButton';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import ProtectedRoute from './components/ProtectedRoute';
+import { Toaster } from 'react-hot-toast';
 
 import AdminDashboard from './pages/AdminDashboard';
 import UserManagement from './pages/UserManagement';
 import AdminCourses from './pages/AdminCourses';
 import AdminInternships from './pages/AdminInternships';
 import AdminTraining from './pages/AdminTraining';
+import AdminServices from './pages/AdminServices';
+import AdminSubscriptions from './pages/AdminSubscriptions';
 import AdminBlogs from './pages/AdminBlogs';
+
 import AdminSuccessStories from './pages/AdminSuccessStories';
 import AdminResources from './pages/AdminResources';
 
@@ -41,14 +45,16 @@ import Profile from './pages/Profile';
 import SupportManagement from './pages/SupportManagement';
 import Blogs from './pages/Blogs';
 import StudentBlogs from './pages/StudentBlogs';
+import EducatorBlogs from './pages/EducatorBlogs';
 
 function App() {
-  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID  || "983872631326-vcj7c03gjbr4rgm67s4um297837gk0mv.apps.googleusercontent.com";
+  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
   return (
     <GoogleOAuthProvider clientId={googleClientId || ""}>
       <BrowserRouter>
         <ScrollToTop />
+        <Toaster position="top-right" />
         <Routes>
           {/* Public Routes */}
           <Route path="/" element={<LandingPage />} />
@@ -172,10 +178,34 @@ function App() {
             } 
           />
           <Route 
+            path="/admin/services" 
+            element={
+              <ProtectedRoute allowedRoles={['Admin']}>
+                <AdminServices />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/admin/subscriptions" 
+            element={
+              <ProtectedRoute allowedRoles={['Admin']}>
+                <AdminSubscriptions />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
             path="/admin/blogs" 
             element={
               <ProtectedRoute allowedRoles={['Admin']}>
                 <AdminBlogs />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/admin/write-blog" 
+            element={
+              <ProtectedRoute allowedRoles={['Admin']}>
+                <WriteBlog />
               </ProtectedRoute>
             } 
           />
@@ -233,7 +263,7 @@ function App() {
             path="/educator/blog" 
             element={
               <ProtectedRoute allowedRoles={['Educator']}>
-                <WriteBlog />
+                <EducatorBlogs />
               </ProtectedRoute>
             } 
           />

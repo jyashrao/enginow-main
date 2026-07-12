@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { getCourses, createCourse, updateCourse, deleteCourse, completeLecture, getCourseById, addLectureNote, getCourseNotes, deleteLectureNote, saveLecturePosition } = require('../controllers/courseController');
+const { getCourses, createCourse, updateCourse, deleteCourse, completeLecture, getCourseById, addLectureNote, getCourseNotes, deleteLectureNote, saveLecturePosition, enrollCourse } = require('../controllers/courseController');
 const { createCourseRobust } = require('../controllers/courseFixController');
 const { protect, authorize } = require('../middleware/authMiddleware');
 
@@ -11,6 +11,9 @@ const { protect, authorize } = require('../middleware/authMiddleware');
 
 // Public route to get courses
 router.get('/', getCourses);
+
+// Enrollment route
+router.post('/:id/enroll', protect, enrollCourse);
 
 // Lecture completion & position routes
 router.post('/:id/lectures/:lectureId/complete', protect, completeLecture);

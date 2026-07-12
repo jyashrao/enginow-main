@@ -28,6 +28,7 @@ const aiRoutes = require('./routes/aiRoutes');
 const successStoryRoutes = require('./routes/successStoryRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
 const resourceRoutes = require('./routes/resourceRoutes');
+const settingRoutes = require('./routes/settingRoutes');
 
 // API Routes
 app.get('/api/test-server', (req, res) => res.json({ message: 'Server API working' }));
@@ -45,6 +46,7 @@ app.use('/api/profile', profileRoutes);
 app.use('/api/support-shared', supportRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/resources', resourceRoutes);
+app.use('/api/settings', settingRoutes);
 app.use('/api', aiRoutes);
 app.use('/api/success-stories', successStoryRoutes);
 

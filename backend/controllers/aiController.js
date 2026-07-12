@@ -331,11 +331,34 @@ exports.courseNotify = async (req, res) => {
   const { email, courseId } = parsed.data;
 
   try {
-    await NotifySignup.findOneAndUpdate(
-      { email, courseId },
-      { email, courseId },
-      { upsert: true, returnDocument: 'after' }
-    );
+    const existingUser = await User.findOne({ email: email.toLowerCase() });
+    if (!existingUser) {
+      return res.status(400).json({ error: 'Email is not registered. Please create an account first.' });
+    }
+
+    const existingSub = await NotifySignup.findOne({ email: email.toLowerCase(), courseId });
+    if (existingSub) {
+      return res.status(400).json({ 
+        error: courseId === 'Newsletter' 
+          ? 'You are already subscribed to this newsletter.' 
+          : 'You are already on the waitlist for this course.' 
+      });
+    }
+
+    await NotifySignup.create({ email: email.toLowerCase(), courseId });
+
+    // Notify all admin roles
+    const Notification = require('../models/Notification');
+    const admins = await User.find({ role: 'Admin' });
+    for (const admin of admins) {
+      await Notification.create({
+        user: admin._id,
+        title: courseId === 'Newsletter' ? 'New Subscribed User' : 'New Waitlist Registration',
+        message: `${email} has subscribed to ${courseId === 'Newsletter' ? 'the newsletter waitlist' : `course waitlist: ${courseId}`}.`,
+        type: 'Alert'
+      });
+    }
+
     res.json({ success: true, message: `We'll notify ${email} when ${courseId} launches!` });
   } catch (err) {
     res.status(500).json({ error: 'Failed to record waitlist notification' });

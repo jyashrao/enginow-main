@@ -16,7 +16,7 @@ const NotificationSchema = new mongoose.Schema({
   },
   type: {
     type: String,
-    enum: ['Application', 'Ticket'],
+    enum: ['Application', 'Ticket', 'Course'],
     required: true,
   },
   relatedId: {

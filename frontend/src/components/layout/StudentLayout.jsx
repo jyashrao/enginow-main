@@ -3,13 +3,55 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { 
   Search, Bell, LayoutDashboard, PlayCircle, 
   Briefcase, Edit3, Folder, LogOut, LifeBuoy, Menu, X,
-  User, Award, Settings, HelpCircle, Send, MessageSquare, FileText, ArrowLeft
+  User, Award, Settings, HelpCircle, Send, MessageSquare, FileText, ArrowLeft, Mail, Target,
+  Sun, Monitor, Moon
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CelestialBackground } from '../ui/CelestialBackground';
 import PillButton from '../ui/PillButton';
 import toast from 'react-hot-toast';
 import { createTicket, fetchNotifications, markAllNotificationsRead, markNotificationRead } from '../../services/api';
+import { useTheme } from '../../context/ThemeContext';
+
+const ThemeToggle = () => {
+  const { themeMode, setThemeMode } = useTheme();
+
+  const options = [
+    { mode: 'light', icon: Sun, label: 'Light' },
+    { mode: 'system', icon: Monitor, label: 'System' },
+    { mode: 'dark', icon: Moon, label: 'Dark' }
+  ];
+
+  return (
+    <div className="flex items-center bg-slate-100/90 dark:bg-emerald-950/20 border border-slate-200/50 dark:border-emerald-900/30 rounded-full p-0.5 relative shadow-sm">
+      {options.map((opt) => {
+        const Icon = opt.icon;
+        const isActive = themeMode === opt.mode;
+        return (
+          <button
+            key={opt.mode}
+            onClick={() => setThemeMode(opt.mode)}
+            className={`relative p-1.5 rounded-full transition-colors duration-300 cursor-pointer z-10 ${
+              isActive 
+                ? 'text-indigo-600 dark:text-emerald-400' 
+                : 'text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-350'
+            }`}
+            title={`${opt.label} Mode`}
+          >
+            {isActive && (
+              <motion.span
+                layoutId="activeDashboardThemeBg"
+                className="absolute inset-0 bg-white dark:bg-zinc-900 rounded-full -z-10 shadow-sm border border-slate-200/20 dark:border-emerald-800/30"
+                transition={{ type: "spring", stiffness: 300, damping: 22 }}
+              />
+            )}
+            <Icon size={14} className="stroke-[2.5]" />
+          </button>
+        );
+      })}
+    </div>
+  );
+};
 
 const StudentLayout = ({ children }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -33,12 +75,16 @@ const StudentLayout = ({ children }) => {
   const [isNotifDropdownOpen, setIsNotifDropdownOpen] = useState(false);
 
   useEffect(() => {
-    if (userInfo.role && userInfo.role !== 'Admin') {
+    if (userInfo.role) {
       const loadNotifications = async () => {
         try {
           const token = localStorage.getItem('token');
           if (token) {
-            const data = await fetchNotifications(token);
+            let data = await fetchNotifications(token);
+            if (userInfo.role === 'Educator') {
+              // Bind strictly to educator-centric alerts (e.g. Course alerts)
+              data = data.filter(n => n.type === 'Course');
+            }
             setNotifications(data);
           }
         } catch (err) {
@@ -115,7 +161,8 @@ const StudentLayout = ({ children }) => {
         { name: 'User Management', path: '/admin/users', icon: <User size={20} /> },
         { name: 'Manage Courses', path: '/admin/courses', icon: <PlayCircle size={20} /> },
         { name: 'Manage Careers', path: '/admin/internships', icon: <Briefcase size={20} /> },
-        { name: 'Training', path: '/admin/training', icon: <Award size={20} /> },
+        { name: 'Manage Training', path: '/admin/training', icon: <Target size={20} /> },
+        { name: 'Subscriptions', path: '/admin/subscriptions', icon: <Mail size={20} /> },
         { name: 'Blog Moderation', path: '/admin/blogs', icon: <Edit3 size={20} /> },
         { name: 'Success Stories', path: '/admin/success-stories', icon: <Award size={20} /> },
         { name: 'Support Requests', path: '/support/manage', icon: <LifeBuoy size={20} /> },
@@ -132,7 +179,7 @@ const StudentLayout = ({ children }) => {
     } else {
       return [
         { name: 'Dashboard', path: '/dashboard', icon: <LayoutDashboard size={20} /> },
-        { name: 'My Courses', path: '/courses', icon: <PlayCircle size={20} /> },
+        { name: 'Courses', path: '/courses', icon: <PlayCircle size={20} /> },
         { name: 'Careers', path: '/careers', icon: <Briefcase size={20} /> },
         { name: 'Blogs', path: '/student/blogs', icon: <Edit3 size={20} /> },
         { name: 'Resources', path: '/resources', icon: <Folder size={20} /> },
@@ -149,14 +196,14 @@ const StudentLayout = ({ children }) => {
     <div className="flex flex-col h-full justify-between p-6">
       {/* Brand logo */}
       <div>
-        <div className="flex items-center gap-2 font-black text-2xl tracking-tight text-indigo-950 mb-8 px-2 select-none">
-          <Settings className="text-indigo-600 animate-[spin_20s_linear_infinite]" size={24} />
+        <div className="flex items-center gap-2 font-black text-2xl tracking-tight text-indigo-950 dark:text-emerald-50 mb-8 px-2 select-none">
+          <Settings className="text-indigo-600 dark:text-emerald-500 animate-[spin_20s_linear_infinite]" size={24} />
           <span>Enginow</span>
         </div>
         
         {/* Navigation list */}
         <nav className="space-y-1">
-          <p className="px-3 text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3">Workspace</p>
+          <p className="px-3 text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-3">Workspace</p>
           {menuItems.map((item) => {
             const active = isActive(item.path);
             return (
@@ -164,12 +211,12 @@ const StudentLayout = ({ children }) => {
                 key={item.name}
                 to={item.path}
                 onClick={() => setIsMobileMenuOpen(false)}
-                className={`flex items-center gap-3 px-4 py-3 rounded-2xl font-bold text-sm transition-all duration-200 relative ${active ? 'text-indigo-600' : 'text-slate-600 hover:text-indigo-950 hover:bg-indigo-50/30'}`}
+                className={`flex items-center gap-3 px-4 py-3 rounded-2xl font-bold text-sm transition-all duration-200 relative ${active ? 'text-indigo-600 dark:text-emerald-450' : 'text-slate-600 dark:text-slate-400 hover:text-indigo-950 dark:hover:text-emerald-50 hover:bg-indigo-50/30 dark:hover:bg-emerald-950/20'}`}
               >
                 {active && (
                   <motion.span
                     layoutId="activeSideIndicator"
-                    className="absolute inset-0 bg-indigo-50/70 border border-indigo-100/30 rounded-2xl -z-10"
+                    className="absolute inset-0 bg-indigo-50/70 dark:bg-emerald-950/40 border border-indigo-100/30 dark:border-emerald-900/20 rounded-2xl -z-10"
                     transition={{ type: 'spring', stiffness: 500, damping: 35 }}
                   />
                 )}
@@ -189,9 +236,9 @@ const StudentLayout = ({ children }) => {
               setIsMobileMenuOpen(false);
               setIsHelpDrawerOpen(true);
             }}
-            className="w-full flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-indigo-50/50 rounded-2xl font-bold text-sm transition-all cursor-pointer"
+            className="w-full flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-indigo-50/50 dark:hover:bg-emerald-950/20 rounded-2xl font-bold text-sm transition-all cursor-pointer"
           >
-            <HelpCircle size={20} className="text-indigo-500" />
+            <HelpCircle size={20} className="text-indigo-500 dark:text-emerald-500" />
             <span>Need Help?</span>
           </button>
         )}
@@ -199,15 +246,15 @@ const StudentLayout = ({ children }) => {
         <Link 
           to="/"
           onClick={() => setIsMobileMenuOpen(false)}
-          className="w-full flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-indigo-50/50 rounded-2xl font-bold text-sm transition-all cursor-pointer"
+          className="w-full flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-indigo-50/50 dark:hover:bg-emerald-950/20 rounded-2xl font-bold text-sm transition-all cursor-pointer"
         >
-          <ArrowLeft size={20} className="text-indigo-500" />
+          <ArrowLeft size={20} className="text-indigo-500 dark:text-emerald-500" />
           <span>Back to Home</span>
         </Link>
 
         <button 
           onClick={handleLogout}
-          className="w-full flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-rose-50 hover:text-rose-600 rounded-2xl font-bold text-sm transition-all cursor-pointer border border-transparent hover:border-rose-100/40"
+          className="w-full flex items-center gap-3 px-4 py-3 text-slate-500 dark:text-slate-400 hover:bg-rose-50 dark:hover:bg-rose-950/20 hover:text-rose-600 dark:hover:text-rose-400 rounded-2xl font-bold text-sm transition-all cursor-pointer border border-transparent hover:border-rose-100/40 dark:hover:border-rose-900/30"
         >
           <LogOut size={20} />
           <span>Sign Out</span>
@@ -217,7 +264,7 @@ const StudentLayout = ({ children }) => {
   );
 
   return (
-    <div className="min-h-screen flex relative overflow-hidden h-screen w-screen bg-slate-50">
+    <div className="min-h-screen flex relative overflow-hidden h-screen w-screen bg-slate-50 dark:bg-[#070a08]">
       
       {/* Dynamic Interactive Constellation Background */}
       <CelestialBackground />
@@ -240,7 +287,7 @@ const StudentLayout = ({ children }) => {
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="fixed left-0 top-0 bottom-0 w-[280px] bg-white/90 backdrop-blur-2xl z-[70] border-r border-indigo-50/50 flex flex-col lg:hidden"
+              className="fixed left-0 top-0 bottom-0 w-[280px] bg-white/90 dark:bg-[#111612]/90 backdrop-blur-2xl z-[70] border-r border-indigo-50/50 dark:border-emerald-900/20 flex flex-col lg:hidden"
             >
               <NavContent />
             </motion.aside>
@@ -251,7 +298,7 @@ const StudentLayout = ({ children }) => {
       {/* ==========================================
           DESKTOP SIDEBAR (Floating Glass Dock)
           ========================================== */}
-      <aside className="hidden lg:flex fixed left-6 top-6 bottom-6 w-64 flex-col bg-white/70 backdrop-blur-xl border border-white/60 rounded-[2.5rem] shadow-[0_8px_30px_rgba(99,102,241,0.03)] z-50 overflow-hidden">
+      <aside className="hidden lg:flex fixed left-6 top-6 bottom-6 w-64 flex-col bg-white/70 dark:bg-[#111612]/70 backdrop-blur-xl border border-white/60 dark:border-emerald-900/20 rounded-[2.5rem] shadow-[0_8px_30px_rgba(99,102,241,0.03)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.4)] z-50 overflow-hidden">
         <NavContent />
       </aside>
 
@@ -263,44 +310,44 @@ const StudentLayout = ({ children }) => {
         className="flex-grow h-screen overflow-y-auto scroll-smooth relative z-10 w-full"
       >
         {/* Floating Fixed Top Header - Restricts scroll translation */}
-        <header className={`fixed left-4 right-4 lg:left-[300px] lg:right-6 border transition-all duration-[180ms] ease-out z-40 flex items-center justify-between px-6 md:px-8 rounded-full ${isScrolled ? 'top-4 h-16 bg-white/85 border-indigo-100/50 shadow-md backdrop-blur-xl' : 'top-6 h-20 bg-white/40 border-indigo-50/20 backdrop-blur-md'}`}>
+        <header className={`fixed left-4 right-4 lg:left-[300px] lg:right-6 border transition-all duration-[180ms] ease-out z-40 flex items-center justify-between px-6 md:px-8 rounded-full ${isScrolled ? 'top-4 h-16 bg-white/85 dark:bg-[#111612]/85 border-indigo-100/50 dark:border-emerald-900/30 shadow-md dark:shadow-[0_8px_30px_rgba(0,0,0,0.4)] backdrop-blur-xl' : 'top-6 h-20 bg-white/40 dark:bg-[#111612]/40 border-indigo-50/20 dark:border-emerald-900/10 backdrop-blur-md'}`}>
           {isScrolled && (
             <motion.div 
               layoutId="scrollBorderGlow"
-              className="absolute bottom-0 left-8 right-8 h-[1px] bg-gradient-to-r from-indigo-500/20 via-indigo-500/70 to-purple-500/20"
+              className="absolute bottom-0 left-8 right-8 h-[1px] bg-gradient-to-r from-indigo-500/20 via-indigo-500/70 to-purple-500/20 dark:from-emerald-500/20 dark:via-emerald-500/70 dark:to-teal-500/20"
             />
           )}
 
           <div className="flex items-center gap-4">
             <button 
               onClick={() => setIsMobileMenuOpen(true)}
-              className="p-2 text-slate-600 hover:text-indigo-950 lg:hidden cursor-pointer"
+              className="p-2 text-slate-600 dark:text-slate-400 hover:text-indigo-950 dark:hover:text-emerald-450 lg:hidden cursor-pointer"
             >
               <Menu size={22} />
             </button>
 
             {/* Custom search bar */}
             <div className="relative w-36 sm:w-48 md:w-80">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" size={16} />
               <input 
                 type="text" 
                 placeholder="Search resources..." 
-                className="w-full pl-10 pr-4 py-2 bg-white/60 border border-indigo-50/50 focus:bg-white focus:border-indigo-500 rounded-full text-xs md:text-sm font-semibold text-indigo-950 transition-all outline-none"
+                className="w-full pl-10 pr-4 py-2 bg-white/60 dark:bg-[#111612]/60 border border-indigo-50/50 dark:border-emerald-900/10 focus:bg-white dark:focus:bg-[#111612] focus:border-indigo-500 dark:focus:border-emerald-500 rounded-full text-xs md:text-sm font-semibold text-indigo-950 dark:text-emerald-50 transition-all outline-none"
               />
             </div>
           </div>
 
           <div className="flex items-center gap-4">
             {/* Quick community links */}
-            <div className="hidden xl:flex gap-4 text-xs font-black uppercase tracking-wider text-slate-500">
-              <Link to="/courses" className="hover:text-indigo-600 transition-colors">Courses</Link>
-              <Link to="/blogs" className="hover:text-indigo-600 transition-colors">Community</Link>
+            <div className="hidden xl:flex gap-4 text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <Link to="/courses" className="hover:text-indigo-600 dark:hover:text-emerald-400 transition-colors">Courses</Link>
+              <Link to="/blogs" className="hover:text-indigo-600 dark:hover:text-emerald-400 transition-colors">Community</Link>
             </div>
 
-            <span className="h-5 w-px bg-indigo-50/60 hidden xl:block" />
+            <span className="h-5 w-px bg-indigo-50/60 dark:bg-emerald-900/30 hidden xl:block" />
 
             {/* Notifications */}
-            {userInfo.role !== 'Admin' && (
+            {userInfo.role && (
               <div className="relative">
                 <button 
                   onClick={() => setIsNotifDropdownOpen(!isNotifDropdownOpen)}
@@ -326,7 +373,9 @@ const StudentLayout = ({ children }) => {
                         className="absolute right-0 mt-3 w-80 sm:w-96 bg-white/95 backdrop-blur-xl border border-indigo-100/50 rounded-3xl shadow-xl z-50 p-4 font-sans"
                       >
                         <div className="flex items-center justify-between border-b border-indigo-50/50 pb-2 mb-2">
-                          <h4 className="font-extrabold text-sm text-indigo-950 font-sans">Notifications</h4>
+                          <h4 className="font-extrabold text-sm text-indigo-950 font-sans">
+                            {userInfo.role === 'Educator' ? 'Educator Alerts' : 'Notifications'}
+                          </h4>
                           {notifications.filter(n => !n.read).length > 0 && (
                             <button 
                               onClick={handleMarkAllRead} 
@@ -370,8 +419,11 @@ const StudentLayout = ({ children }) => {
               </div>
             )}
             
+            {/* Theme Toggle option */}
+            <ThemeToggle />
+
             {/* User Profile Avatar */}
-            <Link to="/profile" className="flex items-center gap-2 md:gap-3 bg-white/50 border border-indigo-50/50 rounded-full pl-2 pr-4 py-1.5 hover:bg-white/80 transition-colors shadow-sm">
+            <Link to="/profile" className="flex items-center gap-2 md:gap-3 bg-white/50 dark:bg-zinc-900/30 border border-indigo-50/50 dark:border-zinc-800/40 rounded-full pl-2 pr-4 py-1.5 hover:bg-white/80 dark:hover:bg-zinc-800/50 transition-colors shadow-sm">
               {userInfo.picture ? (
                 <img src={userInfo.picture} alt="Profile" className="w-8 h-8 rounded-full object-cover border border-white" />
               ) : (

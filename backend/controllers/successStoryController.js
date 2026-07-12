@@ -20,7 +20,7 @@ const getSuccessStories = async (req, res) => {
  * @access  Private/Admin
  */
 const createSuccessStory = async (req, res) => {
-  const { studentName, company, role, package: packageVal, story, studentImage } = req.body;
+  const { studentName, company, role, package: packageVal, story, studentImage, rating } = req.body;
 
   if (!studentName || !company || !role || !packageVal || !story) {
     return res.status(400).json({ message: 'Please fill in all required fields' });
@@ -34,6 +34,7 @@ const createSuccessStory = async (req, res) => {
       package: packageVal,
       story,
       studentImage: studentImage || '',
+      rating: rating ? parseInt(rating) : 5,
     });
 
     res.status(201).json(newStory);

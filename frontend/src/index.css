@@ -1,6 +1,9 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+
 @theme {
   --color-primary: #142535;
   --color-navy: #203751;
@@ -17,6 +20,132 @@
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+  body {
+    @apply transition-colors duration-300 bg-slate-50 text-indigo-950 dark:bg-[#070a08] dark:text-slate-100;
+  }
+
+  /* Global dark mode overrides for light-mode classes */
+  .text-indigo-950,
+  .text-indigo-900,
+  .text-indigo-850,
+  .text-indigo-800,
+  .text-slate-950,
+  .text-slate-900,
+  .text-slate-850,
+  .text-slate-800,
+  .text-primary,
+  .text-navy {
+    @apply dark:text-[#f0f7ff];
+  }
+  .text-slate-700,
+  .text-indigo-750 {
+    @apply dark:text-[#cbdbe8];
+  }
+  .text-slate-600,
+  .text-slate-500 {
+    @apply dark:text-[#a5b4fc]/90;
+  }
+  .text-slate-400 {
+    @apply dark:text-[#64748b];
+  }
+  .text-indigo-700,
+  .text-indigo-650,
+  .text-indigo-600 {
+    @apply dark:text-[#38bdf8];
+  }
+  .bg-indigo-50 {
+    @apply dark:bg-[#0c1f30];
+  }
+  .bg-white {
+    @apply dark:bg-[#111612];
+  }
+  .border-indigo-100 {
+    @apply dark:border-[#1e293b]/50;
+  }
+  .border-indigo-50 {
+    @apply dark:border-[#1e293b]/30;
+  }
+  
+  /* Background Opacity Overrides */
+  .bg-white\/70 {
+    @apply dark:bg-[#111612]/70;
+  }
+  .bg-white\/60 {
+    @apply dark:bg-[#111612]/60;
+  }
+  .bg-white\/80 {
+    @apply dark:bg-[#111612]/80;
+  }
+  .bg-white\/85 {
+    @apply dark:bg-[#111612]/85;
+  }
+  .bg-white\/95 {
+    @apply dark:bg-[#111612]/95;
+  }
+  .bg-white\/30 {
+    @apply dark:bg-zinc-900/30;
+  }
+  .bg-white\/35 {
+    @apply dark:bg-[#111612]/35;
+  }
+  .bg-white\/40 {
+    @apply dark:bg-[#111612]/40;
+  }
+  .bg-white\/50 {
+    @apply dark:bg-zinc-900/40;
+  }
+
+  /* Border Opacity Overrides */
+  .border-indigo-100\/40 {
+    @apply dark:border-emerald-900/20;
+  }
+  .border-indigo-100\/45 {
+    @apply dark:border-emerald-900/22;
+  }
+  .border-indigo-150\/40 {
+    @apply dark:border-emerald-900/20;
+  }
+  .border-indigo-100\/50 {
+    @apply dark:border-emerald-900/25;
+  }
+  .border-indigo-50\/50 {
+    @apply dark:border-zinc-900/40;
+  }
+  .border-indigo-55\/40 {
+    @apply dark:border-zinc-900/30;
+  }
+  
+  /* Additional dashboard and login page custom overrides */
+  .text-text-main {
+    @apply dark:text-[#f0f7ff];
+  }
+  .text-text-muted {
+    @apply dark:text-[#cbdbe8];
+  }
+  .text-accent-blue {
+    @apply dark:text-[#38bdf8];
+  }
+  .bg-accent-blue {
+    @apply dark:bg-[#0284c7];
+  }
+  .bg-accent-blue\/15 {
+    @apply dark:bg-[#0c1f30];
+  }
+  .border-accent-blue\/20 {
+    @apply dark:border-[#1e293b]/50;
+  }
+  .shadow-soft {
+    @apply dark:shadow-[0_8px_30px_rgba(0,0,0,0.5)];
+  }
+  .shadow-glow {
+    @apply dark:shadow-[0_4px_20px_rgba(2,132,199,0.25)];
+  }
+
+  /* Unify all gradient headers to solid light whitish-blue in dark mode */
+  .bg-clip-text.text-transparent {
+    @apply dark:bg-none dark:text-[#f0f7ff];
+    -webkit-text-fill-color: initial !important;
   }
 }
 

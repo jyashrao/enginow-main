@@ -125,7 +125,14 @@ const generateToken = (id) => {
  */
 const getMe = async (req, res) => {
   try {
-    const user = await User.findById(req.user.id).populate('progress.course', 'title category instructor');
+    const user = await User.findById(req.user.id).populate({
+      path: 'progress.course',
+      select: 'title category instructor',
+      populate: {
+        path: 'instructor',
+        select: 'name'
+      }
+    });
     if (!user) {
       return res.status(404).json({ message: 'User not found' });
     }
@@ -277,6 +284,37 @@ const getStudentCount = async (req, res) => {
   }
 };
 
+/**
+ * @desc    Get live stats counters for landing page
+ * @route   GET /api/auth/live-counters
+ * @access  Public
+ */
+const getLiveCounters = async (req, res) => {
+  try {
+    const Course = require('../models/Course');
+    const Internship = require('../models/Internship');
+    const SuccessStory = require('../models/SuccessStory');
+
+    const activeStudents = await User.countDocuments({ role: 'Student' });
+    const totalCourses = await Course.countDocuments({});
+    const activeInternships = await Internship.countDocuments({ isOpen: true });
+
+    const stories = await SuccessStory.find({});
+    const averageRating = stories.length > 0
+      ? parseFloat((stories.reduce((acc, story) => acc + (story.rating || 5), 0) / stories.length).toFixed(1))
+      : 4.8;
+
+    res.json({
+      activeStudents,
+      totalCourses,
+      activeInternships,
+      averageRating
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
 module.exports = {
   registerUser,
   loginUser,
@@ -286,5 +324,6 @@ module.exports = {
   getPublicPortfolio,
   getLeaderboard,
   getStudentCount,
+  getLiveCounters,
 };
 

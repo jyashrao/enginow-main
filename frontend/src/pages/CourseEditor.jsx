@@ -5,7 +5,7 @@ import GlassCard from '../components/ui/GlassCard';
 import PillButton from '../components/ui/PillButton';
 import { 
   ArrowLeft, Plus, Trash2, Link as LinkIcon, 
-  FileText, Video, Save, MessageSquare, Clock 
+  FileText, Video, Save, MessageSquare, Clock, BookOpen
 } from 'lucide-react';
 import { fetchCourses, updateCourseContent } from '../services/api';
 import toast, { Toaster } from 'react-hot-toast';
@@ -18,6 +18,7 @@ const CourseEditor = () => {
   const [activeTab, setActiveTab] = useState('Resources'); // Resources | Announcements
   
   const [resourceForm, setResourceForm] = useState({ name: '', type: 'Link', url: '', category: 'Notes' });
+  const [editingIndex, setEditingIndex] = useState(null);
   const [newAnnouncement, setNewAnnouncement] = useState('');
 
   const token = localStorage.getItem('token');
@@ -41,17 +42,35 @@ const CourseEditor = () => {
   const handleAddResource = async () => {
     if (!resourceForm.name || !resourceForm.url) return toast.error("Please fill all fields");
     
-    const updatedResources = [...(course.resources || []), resourceForm];
-    const loading = toast.loading("Adding resource...");
+    let updatedResources = [...(course.resources || [])];
+    if (editingIndex !== null) {
+      updatedResources[editingIndex] = resourceForm;
+    } else {
+      updatedResources.push(resourceForm);
+    }
+    
+    const loading = toast.loading(editingIndex !== null ? "Updating resource..." : "Adding resource...");
     
     try {
       const updated = await updateCourseContent(id, { resources: updatedResources }, token);
       setCourse(updated);
       setResourceForm({ name: '', type: 'Link', url: '', category: 'Notes' });
-      toast.success("Resource added!", { id: loading });
+      setEditingIndex(null);
+      toast.success(editingIndex !== null ? "Resource updated!" : "Resource added!", { id: loading });
     } catch (err) {
-      toast.error("Failed to add resource", { id: loading });
+      toast.error(editingIndex !== null ? "Failed to update resource" : "Failed to add resource", { id: loading });
     }
+  };
+
+  const handleEditInit = (idx) => {
+    setResourceForm(course.resources[idx]);
+    setEditingIndex(idx);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleCancelEdit = () => {
+    setResourceForm({ name: '', type: 'Link', url: '', category: 'Notes' });
+    setEditingIndex(null);
   };
 
   const handleDeleteResource = async (index) => {
@@ -147,6 +166,7 @@ const CourseEditor = () => {
                         <option value="PDF">PDF Document (.pdf)</option>
                         <option value="Word">Word Docx (.docx, .doc)</option>
                         <option value="Video">Video URL (YouTube, etc.)</option>
+                        <option value="Notes">Notes / Text</option>
                       </select>
                    </div>
                    <div className="md:col-span-4 space-y-1.5">
@@ -159,13 +179,21 @@ const CourseEditor = () => {
                         onChange={(e) => setResourceForm({...resourceForm, url: e.target.value})}
                       />
                    </div>
-                   <div className="md:col-span-1 flex items-end">
+                   <div className="md:col-span-1 flex items-end gap-2">
                       <button 
                         onClick={handleAddResource}
                         className="w-full h-11 bg-accent-blue text-white rounded-xl flex items-center justify-center hover:scale-105 transition-transform"
                       >
-                        <Plus size={20} />
+                        {editingIndex !== null ? <Save size={20} /> : <Plus size={20} />}
                       </button>
+                      {editingIndex !== null && (
+                        <button 
+                          onClick={handleCancelEdit}
+                          className="w-full h-11 bg-gray-200 text-text-main rounded-xl flex items-center justify-center hover:scale-105 transition-transform"
+                        >
+                          X
+                        </button>
+                      )}
                    </div>
                 </div>
 
@@ -182,12 +210,20 @@ const CourseEditor = () => {
                               <p className="text-[10px] text-text-muted truncate max-w-[200px]">{res.url}</p>
                            </div>
                         </div>
-                        <button 
-                          onClick={() => handleDeleteResource(idx)}
-                          className="p-2 text-gray-300 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all"
-                        >
-                          <Trash2 size={16} />
-                        </button>
+                        <div className="flex items-center gap-2">
+                           <button 
+                             onClick={() => handleEditInit(idx)}
+                             className="p-2 text-gray-300 hover:text-accent-blue opacity-0 group-hover:opacity-100 transition-all"
+                           >
+                             <FileText size={16} />
+                           </button>
+                           <button 
+                             onClick={() => handleDeleteResource(idx)}
+                             className="p-2 text-gray-300 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all"
+                           >
+                             <Trash2 size={16} />
+                           </button>
+                        </div>
                      </div>
                    )) : (
                      <div className="text-center py-10 text-text-muted italic text-sm">No resources added yet.</div>

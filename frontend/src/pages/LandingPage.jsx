@@ -116,22 +116,22 @@ useEffect(() => {
 
           {/* Free Resources Section */}
           <section className="py-20 px-6 max-w-7xl mx-auto text-center relative z-10">
-            <GlassCard className="bg-white/60 border border-white/60 p-8 md:p-16 rounded-[2.5rem] shadow-[0_12px_40px_rgba(0,0,0,0.03)] relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-8 max-w-5xl mx-auto text-left">
-              <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-500/5 rounded-full blur-3xl pointer-events-none" />
+            <GlassCard className="bg-white/60 dark:bg-[#111612]/60 border border-white/60 dark:border-emerald-900/20 p-8 md:p-16 rounded-[2.5rem] shadow-[0_12px_40px_rgba(0,0,0,0.03)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.4)] relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-8 max-w-5xl mx-auto text-left">
+              <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-500/5 dark:bg-emerald-500/5 rounded-full blur-3xl pointer-events-none" />
               <div className="max-w-lg space-y-4">
-                <div className="inline-block bg-indigo-50 border border-indigo-100 text-indigo-700 font-bold px-4 py-1.5 rounded-full text-xs uppercase tracking-widest font-sans">
+                <div className="inline-block bg-indigo-50 dark:bg-emerald-950/40 border border-indigo-100 dark:border-emerald-900/30 text-indigo-700 dark:text-emerald-400 font-bold px-4 py-1.5 rounded-full text-xs uppercase tracking-widest font-sans">
                   Free Learning Resources
                 </div>
-                <h2 className="text-3xl md:text-4xl font-black text-indigo-950 leading-tight">
+                <h2 className="text-3xl md:text-4xl font-black text-indigo-950 dark:text-emerald-50 leading-tight">
                   Accelerate your learning with free syllabus resources.
                 </h2>
-                <p className="text-slate-600 font-semibold text-sm">
+                <p className="text-slate-600 dark:text-slate-300 font-semibold text-sm">
                   Get instant access to cheat sheets, templates, question banks, and course guides curated by experts.
                 </p>
               </div>
               <button 
                 onClick={handleBrowseResources}
-                className="shrink-0 px-8 py-4 bg-indigo-600 hover:bg-indigo-750 text-white rounded-full font-bold shadow-lg transition-all flex items-center gap-3 cursor-pointer font-sans"
+                className="shrink-0 px-8 py-4 bg-indigo-600 hover:bg-indigo-750 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white rounded-full font-bold shadow-lg transition-all flex items-center gap-3 cursor-pointer font-sans"
               >
                 Browse Free Resources <ArrowRight size={18} />
               </button>

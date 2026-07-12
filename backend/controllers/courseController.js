@@ -8,7 +8,7 @@ const Course = require('../models/Course');
 const getCourses = async (req, res) => {
     try {
         // Industry Pattern: Dynamic query handling
-        let query = Course.find();
+        let query = Course.find().populate('instructor', 'name');
 
         // Sorting Logic
         if (req.query.sort === 'rating') {
@@ -65,12 +65,30 @@ const deleteCourse = async (req, res) => {
  */
 const updateCourse = async (req, res) => {
     try {
+        const oldCourse = await Course.findById(req.params.id);
         const course = await Course.findByIdAndUpdate(
             req.params.id,
             req.body,
             { returnDocument: 'after', runValidators: true }
         );
         if (!course) return res.status(404).json({ message: 'Course not found' });
+
+        // Notify if instructor has changed or newly assigned
+        if (course.instructor && (!oldCourse || oldCourse.instructor?.toString() !== course.instructor.toString())) {
+            try {
+                const Notification = require('../models/Notification');
+                await Notification.create({
+                    user: course.instructor,
+                    title: 'New Course Assignment',
+                    message: `You have been assigned as the instructor for the course "${course.title}".`,
+                    type: 'Course',
+                    relatedId: course._id
+                });
+            } catch (notifError) {
+                console.error("Educator assignment notification failed:", notifError);
+            }
+        }
+
         res.json(course);
     } catch (error) {
         res.status(500).json({ message: 'Error updating course' });
@@ -361,6 +379,51 @@ const saveLecturePosition = async (req, res) => {
     }
 };
 
+/**
+ * @desc    Enroll in a course
+ * @route   POST /api/courses/:id/enroll
+ * @access  Private
+ */
+const enrollCourse = async (req, res) => {
+    const { id: courseId } = req.params;
+
+    try {
+        const course = await Course.findById(courseId);
+        if (!course) {
+            return res.status(404).json({ message: 'Course not found' });
+        }
+
+        const user = await User.findById(req.user.id);
+        if (!user) {
+            return res.status(404).json({ message: 'User not found' });
+        }
+
+        // Check if already enrolled
+        const alreadyEnrolled = user.progress.some(p => p.course.toString() === courseId);
+        if (alreadyEnrolled) {
+            return res.status(400).json({ message: 'You are already enrolled in this course' });
+        }
+
+        // Enroll
+        user.progress.push({
+            course: courseId,
+            lessonsCompleted: [],
+            percentComplete: 0,
+            lastAccessed: new Date()
+        });
+
+        // Increment enrollments
+        course.enrollments = (course.enrollments || 0) + 1;
+
+        await Promise.all([user.save(), course.save()]);
+
+        res.json({ success: true, message: 'Enrolled successfully' });
+    } catch (error) {
+        console.error("Enroll course error:", error);
+        res.status(500).json({ message: 'Error enrolling in course' });
+    }
+};
+
 module.exports = {
     getCourses,
     createCourse,
@@ -372,4 +435,5 @@ module.exports = {
     getCourseNotes,
     deleteLectureNote,
     saveLecturePosition,
+    enrollCourse,
 };

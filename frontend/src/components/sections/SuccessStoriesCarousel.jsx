@@ -137,18 +137,18 @@ export default function SuccessStoriesCarousel() {
     >
       
       {/* Decorative Ambient Radial Glow Backdrops */}
-      <div className="absolute top-1/2 left-1/4 -translate-y-1/2 w-[350px] h-[350px] bg-indigo-500/10 rounded-full blur-[80px] pointer-events-none -z-10 animate-pulse" />
-      <div className="absolute top-1/2 right-1/4 -translate-y-1/2 w-[350px] h-[350px] bg-purple-500/10 rounded-full blur-[80px] pointer-events-none -z-10 animate-pulse delay-1000" />
+      <div className="absolute top-1/2 left-1/4 -translate-y-1/2 w-[350px] h-[350px] bg-indigo-500/10 dark:bg-emerald-500/5 rounded-full blur-[80px] pointer-events-none -z-10 animate-pulse" />
+      <div className="absolute top-1/2 right-1/4 -translate-y-1/2 w-[350px] h-[350px] bg-purple-500/10 dark:bg-teal-500/5 rounded-full blur-[80px] pointer-events-none -z-10 animate-pulse delay-1000" />
 
       {/* Title */}
       <div className="text-center mb-16 relative z-10">
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50/80 border border-emerald-100/50 text-emerald-700 text-xs font-sans font-bold tracking-wider shadow-sm">
-          <Sparkles size={14} className="text-emerald-600 animate-bounce" />
+        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-100/50 dark:border-emerald-900/20 text-emerald-700 dark:text-emerald-400 text-xs font-sans font-bold tracking-wider shadow-sm">
+          <Sparkles size={14} className="text-emerald-600 dark:text-emerald-400 animate-bounce" />
           <span>Proven Career Transformations</span>
         </div>
-        <h2 className="text-3xl md:text-5xl font-black text-indigo-950 mt-4 leading-tight">
-          Success Stories from <br className="sm:hidden" />
-          <span className="bg-gradient-to-r from-indigo-600 via-indigo-550 to-purple-600 bg-clip-text text-transparent">Our Graduates</span>
+        <h2 className="text-3xl md:text-5xl font-black text-indigo-950 dark:text-emerald-50 mt-4 leading-tight">
+          Succefromss Stories  <br className="sm:hidden" />
+          <span className="bg-gradient-to-r from-indigo-600 via-indigo-550 to-purple-600 dark:from-emerald-400 dark:via-teal-400 dark:to-emerald-500 bg-clip-text text-transparent">Our Graduates</span>
         </h2>
       </div>
 
@@ -156,9 +156,9 @@ export default function SuccessStoriesCarousel() {
         {/* Navigation Arrow Left */}
         <button 
           onClick={handlePrev}
-          className="absolute left-0 sm:-left-4 z-20 w-12 h-12 bg-white/90 hover:bg-white border border-indigo-50/50 rounded-full flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-lg cursor-pointer hover:border-indigo-300"
+          className="absolute left-0 sm:-left-4 z-20 w-12 h-12 bg-white/90 dark:bg-zinc-950/90 hover:bg-white dark:hover:bg-zinc-950 border border-indigo-50/50 dark:border-emerald-900/20 rounded-full flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-lg cursor-pointer hover:border-indigo-300 dark:hover:border-emerald-500"
         >
-          <ChevronLeft className="text-indigo-950" size={24} />
+          <ChevronLeft className="text-indigo-950 dark:text-emerald-50" size={24} />
         </button>
 
         {/* Carousel Viewport */}
@@ -173,46 +173,46 @@ export default function SuccessStoriesCarousel() {
               exit="exit"
               className="w-full"
             >
-              <GlassCard className="w-full bg-white/80 border border-white/70 p-8 md:p-12 shadow-[0_20px_50px_rgba(99,102,241,0.05)] relative overflow-hidden rounded-[2.5rem]">
+              <GlassCard className="w-full bg-white/80 dark:bg-[#111612]/75 border border-white/70 dark:border-emerald-900/20 p-8 md:p-12 shadow-[0_20px_50px_rgba(99,102,241,0.05)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.4)] relative overflow-hidden rounded-[2.5rem]">
                 
                 {/* Large Background Quote Symbol for aesthetics */}
-                <Quote className="absolute top-2 left-4 text-indigo-100/20 w-32 h-32 pointer-events-none select-none" />
+                <Quote className="absolute top-2 left-4 text-indigo-100/20 dark:text-emerald-900/10 w-32 h-32 pointer-events-none select-none" />
 
                 <div className="flex flex-col md:flex-row items-center gap-8 relative z-10">
                   {/* Student Image with custom styled ring */}
                   <div className="shrink-0 relative">
-                    <div className="absolute inset-0 bg-gradient-to-tr from-indigo-500 to-purple-500 rounded-[2rem] blur-[6px] opacity-40 group-hover:opacity-60 transition-opacity animate-pulse" />
+                    <div className="absolute inset-0 bg-gradient-to-tr from-indigo-500 to-purple-500 dark:from-emerald-500 dark:to-teal-500 rounded-[2rem] blur-[6px] opacity-40 group-hover:opacity-60 transition-opacity animate-pulse" />
                     {currentStory.studentImage ? (
                       <img 
                         src={currentStory.studentImage} 
                         alt={currentStory.studentName} 
-                        className="w-24 h-24 md:w-28 md:h-28 rounded-[2rem] object-cover border border-white shadow-md ring-4 ring-indigo-50/40 relative z-10"
+                        className="w-24 h-24 md:w-28 md:h-28 rounded-[2rem] object-cover border border-white dark:border-emerald-900/30 shadow-md ring-4 ring-indigo-5/40 dark:ring-emerald-950/40 relative z-10"
                       />
                     ) : (
-                      <div className="w-24 h-24 md:w-28 md:h-28 rounded-[2rem] bg-indigo-50 border border-indigo-100/40 flex items-center justify-center text-indigo-600 font-sans font-black text-3xl shadow-md ring-4 ring-indigo-50/40 relative z-10">
+                      <div className="w-24 h-24 md:w-28 md:h-28 rounded-[2rem] bg-indigo-50 dark:bg-emerald-950/20 border border-indigo-100/40 dark:border-emerald-900/20 flex items-center justify-center text-indigo-600 dark:text-emerald-400 font-sans font-black text-3xl shadow-md ring-4 ring-indigo-5/40 dark:ring-emerald-950/40 relative z-10">
                         {currentStory.studentName?.charAt(0) || 'U'}
                       </div>
                     )}
-                    <span className="absolute -bottom-1 -right-1 bg-emerald-500 text-white p-1 rounded-full shadow-lg border-2 border-white z-20">
+                    <span className="absolute -bottom-1 -right-1 bg-emerald-500 text-white p-1 rounded-full shadow-lg border-2 border-white dark:border-zinc-950 z-20">
                       <CheckCircle size={14} fill="currentColor" className="text-emerald-500 bg-white rounded-full" />
                     </span>
                   </div>
 
                   {/* Testimonial & Career Metrics */}
                   <div className="flex-grow space-y-5 text-center md:text-left">
-                    <p className="text-base md:text-lg font-sans font-semibold text-slate-600 italic leading-relaxed">
+                    <p className="text-base md:text-lg font-sans font-semibold text-slate-600 dark:text-slate-200 italic leading-relaxed">
                       "{currentStory.story}"
                     </p>
                     
-                    <div className="pt-5 border-t border-indigo-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="pt-5 border-t border-indigo-50/50 dark:border-emerald-900/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                       <div>
-                        <h4 className="text-lg font-black text-indigo-950">{currentStory.studentName}</h4>
-                        <p className="text-xs text-indigo-600 font-extrabold uppercase tracking-wider mt-0.5">
+                        <h4 className="text-lg font-black text-indigo-950 dark:text-emerald-50">{currentStory.studentName}</h4>
+                        <p className="text-xs text-indigo-600 dark:text-emerald-400 font-extrabold uppercase tracking-wider mt-0.5">
                           {currentStory.role} at {currentStory.company}
                         </p>
                       </div>
 
-                      <span className="bg-emerald-50 border border-emerald-100/60 text-emerald-600 px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider w-fit mx-auto sm:mx-0 flex items-center gap-1.5 shadow-sm">
+                      <span className="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-100/60 dark:border-emerald-900/25 text-emerald-600 dark:text-emerald-400 px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider w-fit mx-auto sm:mx-0 flex items-center gap-1.5 shadow-sm">
                         <Award size={14} /> Placed: {currentStory.package}
                       </span>
                     </div>
@@ -229,9 +229,9 @@ export default function SuccessStoriesCarousel() {
         {/* Navigation Arrow Right */}
         <button 
           onClick={handleNext}
-          className="absolute right-0 sm:-right-4 z-20 w-12 h-12 bg-white/90 hover:bg-white border border-indigo-50/50 rounded-full flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-lg cursor-pointer hover:border-indigo-300"
+          className="absolute right-0 sm:-right-4 z-20 w-12 h-12 bg-white/90 dark:bg-zinc-950/90 hover:bg-white dark:hover:bg-zinc-950 border border-indigo-50/50 dark:border-emerald-900/20 rounded-full flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-lg cursor-pointer hover:border-indigo-300 dark:hover:border-emerald-500"
         >
-          <ChevronRight className="text-indigo-950" size={24} />
+          <ChevronRight className="text-indigo-950 dark:text-emerald-50" size={24} />
         </button>
       </div>
 
@@ -245,7 +245,7 @@ export default function SuccessStoriesCarousel() {
               setProgress(0);
               setCurrentIndex(idx);
             }}
-            className={`h-2 rounded-full transition-all duration-300 ${idx === currentIndex ? 'w-8 bg-indigo-600' : 'w-2 bg-indigo-200 hover:bg-indigo-300'}`}
+            className={`h-2 rounded-full transition-all duration-300 ${idx === currentIndex ? 'w-8 bg-indigo-600 dark:bg-emerald-500' : 'w-2 bg-indigo-200 dark:bg-emerald-950 hover:bg-indigo-300 dark:hover:bg-emerald-900'}`}
           />
         ))}
       </div>

@@ -1,13 +1,13 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { motion, useInView, useSpring, useTransform, useMotionValue } from 'framer-motion';
 import GlassCard from '../ui/GlassCard';
-import { fetchStudentCount } from '../../services/api';
+import { fetchLiveCounters } from '../../services/api';
 
 const STATS = [
-  { value: 52000, suffix: '+', label: '👨‍🎓 Active Students', status: 'COMMUNITY', desc: 'Thriving learner community' },
-  { value: 120,   suffix: '+', label: '📚 Expert Courses',  status: 'CURRICULUM', desc: 'High-quality expert-led courses' },
-  { value: 95,    suffix: '%', label: '🏆 Completion Rate', status: 'CAREER', desc: 'Achieved learning objectives' },
-  { value: 4.8,   suffix: '',  label: '⭐ Average Rating',  status: 'QUALITY', desc: 'Highly rated student reviews', decimals: 1 },
+  { value: 0, suffix: '+', label: '👨‍🎓 Active Students', status: 'COMMUNITY', desc: 'Thriving learner community' },
+  { value: 0,   suffix: '+', label: '📚 Expert Courses',  status: 'CURRICULUM', desc: 'High-quality expert-led courses' },
+  { value: 0,    suffix: '+', label: '💼 Active Placements', status: 'CAREER', desc: 'Verified career opportunities' },
+  { value: 0,   suffix: '',  label: '⭐ Average Rating',  status: 'QUALITY', desc: 'Highly rated student reviews', decimals: 1 },
 ];
 
 function AnimatedNumber({ target, prefix = '', suffix = '', decimals = 0 }) {
@@ -38,20 +38,20 @@ export function AnimatedStats() {
   const [stats, setStats] = useState(STATS);
 
   useEffect(() => {
-    const getCount = async () => {
+    const getCounters = async () => {
       try {
-        const data = await fetchStudentCount();
-        setStats(prev => prev.map(s => {
-          if (s.label === '👨‍🎓 Active Students') {
-            return { ...s, value: data.count };
-          }
-          return s;
-        }));
+        const data = await fetchLiveCounters();
+        setStats([
+          { value: data.activeStudents, suffix: '+', label: '👨‍🎓 Active Students', status: 'COMMUNITY', desc: 'Thriving learner community' },
+          { value: data.totalCourses,   suffix: '+', label: '📚 Expert Courses',  status: 'CURRICULUM', desc: 'High-quality expert-led courses' },
+          { value: data.activeInternships, suffix: '+', label: '💼 Active Placements', status: 'CAREER', desc: 'Verified career opportunities' },
+          { value: data.averageRating,   suffix: '',  label: '⭐ Average Rating',  status: 'QUALITY', desc: 'Highly rated student reviews', decimals: 1 }
+        ]);
       } catch (err) {
-        console.error("Error fetching live student count:", err);
+        console.error("Error fetching live counters:", err);
       }
     };
-    getCount();
+    getCounters();
   }, []);
 
   return (
@@ -64,28 +64,28 @@ export function AnimatedStats() {
             animate={inView ? { opacity: 1, y: 0 } : {}}
             transition={{ type: 'spring', damping: 22, stiffness: 200, delay: i * 0.08 }}
           >
-            <GlassCard hoverEffect={true} className="flex flex-col items-start p-6 text-left border border-indigo-50/50 relative overflow-hidden group bg-slate-900/5 hover:bg-white transition-all">
+            <GlassCard hoverEffect={true} className="flex flex-col items-start p-6 text-left border border-indigo-50/50 dark:border-emerald-900/20 relative overflow-hidden group bg-slate-900/5 dark:bg-emerald-950/10 hover:bg-white dark:hover:bg-[#111612] transition-all">
               
               {/* Status Indicator */}
               <div className="flex items-center justify-between w-full mb-3">
-                <span className="text-[9px] font-sans font-bold tracking-widest text-indigo-700 bg-indigo-50 border border-indigo-100/50 px-2 py-0.5 rounded">
+                <span className="text-[9px] font-sans font-bold tracking-widest text-indigo-700 dark:text-emerald-400 bg-indigo-50 dark:bg-emerald-950/40 border border-indigo-100/50 dark:border-emerald-900/25 px-2 py-0.5 rounded">
                   {stat.status}
                 </span>
-                <span className="w-2.5 h-2.5 rounded-full bg-indigo-500 animate-pulse" />
+                <span className="w-2.5 h-2.5 rounded-full bg-indigo-500 dark:bg-emerald-500 animate-pulse" />
               </div>
 
               {/* Number */}
-              <span className="text-3xl md:text-4xl font-sans font-black text-indigo-950 my-1 tracking-tight">
+              <span className="text-3xl md:text-4xl font-sans font-black text-indigo-950 dark:text-emerald-50 my-1 tracking-tight">
                 {inView
                   ? <AnimatedNumber target={stat.value} prefix={stat.prefix} suffix={stat.suffix} decimals={stat.decimals ?? 0} />
                   : `${stat.prefix}0${stat.suffix}`}
               </span>
 
               {/* Label */}
-              <span className="text-xs font-bold text-slate-800 tracking-wide uppercase mt-1">{stat.label}</span>
+              <span className="text-xs font-bold text-slate-800 dark:text-emerald-100 tracking-wide uppercase mt-1">{stat.label}</span>
               
               {/* Details */}
-              <span className="text-[10px] font-sans text-slate-400 font-semibold mt-2 pt-2 border-t border-indigo-50/40 w-full block">
+              <span className="text-[10px] font-sans text-slate-400 dark:text-slate-450 font-semibold mt-2 pt-2 border-t border-indigo-50/40 dark:border-emerald-900/20 w-full block">
                 {stat.desc}
               </span>
             </GlassCard>
@@ -95,4 +95,3 @@ export function AnimatedStats() {
     </section>
   );
 }
-

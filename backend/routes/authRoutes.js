@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { registerUser, loginUser, googleLogin, getMe, updateMyProfile, getPublicPortfolio, getLeaderboard, getStudentCount } = require('../controllers/authController');
+const { registerUser, loginUser, googleLogin, getMe, updateMyProfile, getPublicPortfolio, getLeaderboard, getStudentCount, getLiveCounters } = require('../controllers/authController');
 const { protect } = require('../middleware/authMiddleware');
 
 /**
@@ -16,6 +16,7 @@ router.put('/profile', protect, updateMyProfile);
 router.get('/portfolio/:id', getPublicPortfolio);
 router.get('/leaderboard', getLeaderboard);
 router.get('/student-count', getStudentCount);
+router.get('/live-counters', getLiveCounters);
 
 router.get('/test', (req, res) => res.json({ message: 'Auth Route Skeleton Working' }));
 

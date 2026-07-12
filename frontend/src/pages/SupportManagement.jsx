@@ -12,14 +12,17 @@ import { fetchSharedTickets, updateSharedTicketStatus } from '../services/suppor
 const SupportManagement = () => {
   const [tickets, setTickets] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [filter, setFilter] = useState('All'); 
+  const [filter, setFilter] = useState('Open'); 
 
   const token = localStorage.getItem('token');
   const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
 
   const statusStyles = {
-    'Open': 'bg-accent-blue/10 text-accent-blue border-accent-blue/20',
-    'Approved': 'bg-green-100 text-green-700 border-green-200',
+    'Open': 'bg-blue-100 text-blue-700 border-blue-200',
+    'In-Progress': 'bg-amber-100 text-amber-700 border-amber-200',
+    'Resolved': 'bg-emerald-100 text-emerald-700 border-emerald-200',
+    'Closed': 'bg-slate-100 text-slate-700 border-slate-200',
+    'Approved': 'bg-emerald-100 text-emerald-700 border-emerald-200',
     'Rejected': 'bg-red-100 text-red-700 border-red-200'
   };
 
@@ -69,11 +72,11 @@ const SupportManagement = () => {
           </div>
           
           <div className="flex bg-gray-100 p-1.5 rounded-2xl border border-gray-100">
-            {['All', 'Open', 'Approved', 'Rejected'].map(f => (
+            {['All', 'Open', 'In-Progress', 'Resolved'].map(f => (
               <button 
                 key={f}
                 onClick={() => setFilter(f)}
-                className={`px-6 py-2 rounded-xl text-xs font-black transition-all ${filter === f ? 'bg-white text-accent-blue shadow-sm' : 'text-text-muted hover:text-text-main'}`}
+                className={`px-6 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${filter === f ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 hover:text-indigo-950'}`}
               >
                 {f}
               </button>
@@ -113,35 +116,43 @@ const SupportManagement = () => {
                        </div>
                     </div>
 
-                    <div className="flex flex-col sm:flex-row items-center gap-3 pt-6 lg:pt-0 border-t lg:border-t-0 border-gray-50">
+                     <div className="flex flex-col sm:flex-row items-center gap-3 pt-6 lg:pt-0 border-t lg:border-t-0 border-indigo-50/50">
                        {ticket.status === 'Open' && (
                          <>
                            <button 
-                             onClick={() => handleStatusChange(ticket._id, 'Approved')}
-                             className="w-full sm:w-auto px-6 py-2.5 bg-green-500 text-white rounded-xl text-xs font-black hover:bg-green-600 shadow-md hover:shadow-glow transition-all flex items-center justify-center cursor-pointer"
+                             onClick={() => handleStatusChange(ticket._id, 'In-Progress')}
+                             className="w-full sm:w-auto px-6 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-black shadow-md transition-all flex items-center justify-center cursor-pointer"
                            >
-                              Approve
+                              In-Progress
                            </button>
                            <button 
-                             onClick={() => handleStatusChange(ticket._id, 'Rejected')}
-                             className="w-full sm:w-auto px-6 py-2.5 bg-red-550 hover:bg-red-650 text-white rounded-xl text-xs font-black shadow-md transition-all flex items-center justify-center cursor-pointer"
+                             onClick={() => handleStatusChange(ticket._id, 'Resolved')}
+                             className="w-full sm:w-auto px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black shadow-md transition-all flex items-center justify-center cursor-pointer"
                            >
-                              Reject
+                              Resolve
                            </button>
                          </>
                        )}
-                       {ticket.status !== 'Open' && (
+                       {ticket.status === 'In-Progress' && (
+                         <button 
+                           onClick={() => handleStatusChange(ticket._id, 'Resolved')}
+                           className="w-full sm:w-auto px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black shadow-md transition-all flex items-center justify-center cursor-pointer"
+                         >
+                            Resolve
+                         </button>
+                       )}
+                       {ticket.status !== 'Open' && ticket.status !== 'In-Progress' && (
                          <button 
                            onClick={() => handleStatusChange(ticket._id, 'Open')}
-                           className="w-full sm:w-auto px-6 py-2.5 bg-gray-50 text-text-muted rounded-xl text-xs font-black hover:bg-gray-100 transition-all justify-center cursor-pointer"
+                           className="w-full sm:w-auto px-6 py-2.5 bg-gray-50 text-slate-500 rounded-xl text-xs font-black hover:bg-gray-100 transition-all justify-center cursor-pointer"
                          >
                             Re-open Ticket
                          </button>
                        )}
-                       <button className="p-3 text-gray-400 hover:text-accent-blue transition-all hidden lg:block">
+                       <button className="p-3 text-gray-400 hover:text-indigo-600 transition-all hidden lg:block">
                           <ChevronRight size={24}/>
                        </button>
-                    </div>
+                     </div>
 
                  </div>
                  

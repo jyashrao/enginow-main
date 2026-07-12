@@ -71,11 +71,14 @@ const UserManagement = () => {
     }
   };
 
-  const filteredUsers = users.filter(u => 
-    u.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
-    u.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    (u.teacherId && u.teacherId.toLowerCase().includes(searchTerm.toLowerCase()))
-  );
+  const currentUser = JSON.parse(localStorage.getItem('userInfo') || '{}');
+
+  const filteredUsers = users.filter(u => {
+    if (u._id === currentUser._id) return false;
+    return u.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+           u.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+           (u.teacherId && u.teacherId.toLowerCase().includes(searchTerm.toLowerCase()));
+  });
 
   return (
     <StudentLayout>

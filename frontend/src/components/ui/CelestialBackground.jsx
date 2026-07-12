@@ -90,7 +90,7 @@ export const CelestialBackground = ({ showCubes = false }) => {
         this.angle += this.angleSpeed;
       }
 
-      draw(ctx, width, height, parallaxX, parallaxY) {
+      draw(ctx, width, height, parallaxX, parallaxY, isDark = false) {
         const baseScreenX = this.x * width;
         const baseScreenY = this.y * height;
         
@@ -105,10 +105,20 @@ export const CelestialBackground = ({ showCubes = false }) => {
         const sizeMultiplier = Math.sin(this.angle * 0.5) * 0.08 + 0.92;
         const radius = Math.min(width, height) * this.baseRadius * sizeMultiplier;
         
+        let activeHue = this.hue;
+        let activeOpacity = this.opacity;
+        if (isDark) {
+          // Map to emerald/mint/teal
+          if (this.hue >= 220 && this.hue <= 250) { activeHue = 145; activeOpacity = 0.05; }
+          else if (this.hue >= 260 && this.hue <= 290) { activeHue = 160; activeOpacity = 0.04; }
+          else if (this.hue >= 180 && this.hue <= 210) { activeHue = 135; activeOpacity = 0.04; }
+          else { activeHue = 150; activeOpacity = 0.04; }
+        }
+
         const grad = ctx.createRadialGradient(finalX, finalY, 0, finalX, finalY, radius);
-        grad.addColorStop(0, `hsla(${this.hue}, ${this.saturation}%, ${this.lightness}%, ${this.opacity})`);
-        grad.addColorStop(0.5, `hsla(${this.hue}, ${this.saturation}%, ${this.lightness}%, ${this.opacity * 0.45})`);
-        grad.addColorStop(1, `hsla(${this.hue}, ${this.saturation}%, ${this.lightness}%, 0)`);
+        grad.addColorStop(0, `hsla(${activeHue}, ${this.saturation}%, ${this.lightness}%, ${activeOpacity})`);
+        grad.addColorStop(0.5, `hsla(${activeHue}, ${this.saturation}%, ${this.lightness}%, ${activeOpacity * 0.45})`);
+        grad.addColorStop(1, `hsla(${activeHue}, ${this.saturation}%, ${this.lightness}%, 0)`);
         
         ctx.fillStyle = grad;
         ctx.beginPath();
@@ -160,14 +170,22 @@ export const CelestialBackground = ({ showCubes = false }) => {
         }
       }
 
-      draw(ctx, parallaxX, parallaxY) {
+      draw(ctx, parallaxX, parallaxY, isDark = false) {
         const drawX = this.x + parallaxX;
         const drawY = this.y + parallaxY;
         
+        let activeColorPrefix = this.colorPrefix;
+        if (isDark) {
+          if (this.colorPrefix.includes('99, 102, 241')) activeColorPrefix = 'rgba(16, 185, 129, ';
+          else if (this.colorPrefix.includes('168, 85, 247')) activeColorPrefix = 'rgba(52, 211, 153, ';
+          else if (this.colorPrefix.includes('6, 182, 212')) activeColorPrefix = 'rgba(4, 120, 87, ';
+          else activeColorPrefix = 'rgba(110, 231, 183, ';
+        }
+        
         const grad = ctx.createRadialGradient(drawX, drawY, 0, drawX, drawY, this.radius);
-        grad.addColorStop(0, this.colorPrefix + this.opacity + ')');
-        grad.addColorStop(0.6, this.colorPrefix + (this.opacity * 0.3) + ')');
-        grad.addColorStop(1, this.colorPrefix + '0)');
+        grad.addColorStop(0, activeColorPrefix + this.opacity + ')');
+        grad.addColorStop(0.6, activeColorPrefix + (this.opacity * 0.3) + ')');
+        grad.addColorStop(1, activeColorPrefix + '0)');
         
         ctx.fillStyle = grad;
         ctx.beginPath();
@@ -384,8 +402,10 @@ export const CelestialBackground = ({ showCubes = false }) => {
 
     // Animation Loop
     const animate = (time) => {
+      const isDark = document.documentElement.classList.contains('dark');
+
       // Clear with clean base theme background color
-      ctx.fillStyle = '#f6f8fd';
+      ctx.fillStyle = isDark ? '#070a08' : '#f6f8fd';
       ctx.fillRect(0, 0, width, height);
 
       // Smoothly update mouse parallax offset
@@ -410,13 +430,13 @@ export const CelestialBackground = ({ showCubes = false }) => {
       // 1. Draw Background Aurora Orbs
       orbs.forEach((orb) => {
         orb.update();
-        orb.draw(ctx, width, height, bgPxX, bgPxY);
+        orb.draw(ctx, width, height, bgPxX, bgPxY, isDark);
       });
 
       // 2. Draw Midground Bokeh Bubbles
       bokehBubbles.forEach((bubble) => {
         bubble.update(time);
-        bubble.draw(ctx, midPxX, midPxY);
+        bubble.draw(ctx, midPxX, midPxY, isDark);
       });
 
       // 3. Update and Draw 3D Metallic Cubes (Painter's depth sorting algorithm)

@@ -200,7 +200,7 @@ const StudentDashboard = () => {
                       <div className="flex-1">
                         <p className="text-indigo-600 font-extrabold text-xs uppercase tracking-wider mb-1.5">{activeProgress.course.category} • Module 3</p>
                         <h3 className="text-lg md:text-2xl lg:text-3xl font-black text-indigo-950 mb-2 line-clamp-2 leading-tight">{activeProgress.course.title}</h3>
-                        <p className="text-slate-500 font-semibold text-xs md:text-sm">Instructor: {activeProgress.course.instructor}</p>
+                        <p className="text-slate-500 font-semibold text-xs md:text-sm">Instructor: {activeProgress.course.instructor?.name || activeProgress.course.instructor}</p>
                       </div>
                       
                       <div className="flex items-center gap-4 md:gap-6 w-full sm:w-auto justify-between sm:justify-end border-t border-indigo-50/40 sm:border-t-0 pt-4 sm:pt-0">
@@ -213,7 +213,8 @@ const StudentDashboard = () => {
                         </div>
                         <PillButton 
                           onClick={() => {
-                            toast.success(`Resuming ${activeProgress.course.title} lecture...`);
+                            const courseId = activeProgress.course._id || activeProgress.course.id;
+                            navigate('/courses', { state: { openCourseId: courseId } });
                           }}
                           variant="primary" 
                           className="whitespace-nowrap px-5 py-2.5 md:px-6 md:py-3 text-xs md:text-sm"
@@ -233,80 +234,7 @@ const StudentDashboard = () => {
           )}
         </section>
 
-        {/* ==========================================
-            2. MY OFFERS & CERTIFICATES (Bento Layout)
-            ========================================== */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8">
-          {/* Offers Widget */}
-          <section>
-            <h2 className="text-xl md:text-2xl font-black text-indigo-950 mb-4 md:mb-6 flex items-center gap-3">
-              <Briefcase className="text-indigo-600" size={22} /> My Offers
-            </h2>
-            <div className="space-y-4">
-              {isLoading ? [1, 2].map(i => <div key={i} className="h-32 bg-slate-50 rounded-2xl animate-pulse"></div>) 
-              : offers.length > 0 ? offers.map(offer => (
-                <GlassCard key={offer._id} className="bg-white/70 border border-indigo-50/50 shadow-sm">
-                  <div className="flex justify-between items-start mb-4 gap-2">
-                    <div className="flex-1">
-                      <h3 className="font-bold text-sm md:text-lg text-indigo-950 line-clamp-1">{offer.role}</h3>
-                      <p className="text-xs font-semibold text-slate-500 mt-1">{offer.company} • Stipend: {offer.stipend}</p>
-                    </div>
-                    <span className={`text-[10px] font-black px-3 py-1 rounded-full shrink-0 uppercase tracking-wider ${offer.status === 'Accepted' ? 'bg-emerald-500/10 text-emerald-600 border border-emerald-200/50' : offer.status === 'Rejected' ? 'bg-rose-500/10 text-rose-600 border border-rose-200/50' : 'bg-indigo-50 text-indigo-600 border border-indigo-100/30'}`}>
-                      {offer.status}
-                    </span>
-                  </div>
-                  {offer.status === 'Sent' && (
-                    <div className="flex gap-2">
-                      <button onClick={() => handleOfferAction(offer._id, 'Accepted')} className="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all cursor-pointer">Accept</button>
-                      <button onClick={() => handleOfferAction(offer._id, 'Rejected')} className="flex-1 py-2 bg-white text-slate-600 border border-indigo-100/50 hover:bg-indigo-50 rounded-xl text-xs font-bold transition-all cursor-pointer">Reject</button>
-                    </div>
-                  )}
-                </GlassCard>
-              )) : <p className="text-slate-500 italic text-sm font-semibold">No active offers.</p>}
-            </div>
-          </section>
 
-          {/* Certificates Widget */}
-          <section>
-            <h2 className="text-xl md:text-2xl font-black text-indigo-950 mb-4 md:mb-6 flex items-center gap-3">
-              <Award className="text-indigo-600" size={22} /> Certificates
-            </h2>
-            <div className="space-y-4">
-              {isLoading ? [1].map(i => <div key={i} className="h-32 bg-slate-50 rounded-2xl animate-pulse"></div>)
-              : certificates.length > 0 ? certificates.map(cert => (
-                <GlassCard key={cert._id} className="bg-white/70 border border-indigo-50/50 flex items-center justify-between gap-3 p-5 shadow-sm">
-                  <div className="flex items-center gap-3 overflow-hidden">
-                    <div className="w-10 h-10 md:w-12 md:h-12 bg-indigo-50 border border-indigo-100/50 rounded-xl flex items-center justify-center text-indigo-600 shrink-0">
-                      <FileText size={20} />
-                    </div>
-                    <div className="overflow-hidden">
-                      <h3 className="font-bold text-sm md:text-base text-indigo-950 truncate leading-tight">{cert.course?.title || 'Course'}</h3>
-                      <p className="text-[10px] text-slate-400 font-mono mt-1 truncate">ID: {cert.certificateId}</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button 
-                      onClick={() => copyCertId(cert.certificateId)} 
-                      className="p-2 bg-white hover:bg-indigo-50/50 text-indigo-600 rounded-xl border border-indigo-50/50 cursor-pointer shadow-sm transition-all"
-                      title="Copy Certificate ID"
-                    >
-                      <Clipboard size={14} />
-                    </button>
-                    <button 
-                      onClick={() => {
-                        toast.success("Successfully verified certificate with backend registry!");
-                      }} 
-                      className="p-2 bg-white hover:bg-indigo-50/50 text-indigo-600 rounded-xl border border-indigo-50/50 cursor-pointer shadow-sm transition-all"
-                      title="Share Certificate"
-                    >
-                      <Share2 size={14} />
-                    </button>
-                  </div>
-                </GlassCard>
-              )) : <p className="text-slate-500 italic text-sm font-semibold">No certificates earned yet.</p>}
-            </div>
-          </section>
-        </div>
 
         {/* ==========================================
             2.5. MY APPLIED ROLES (Historical Submissions)
@@ -399,7 +327,7 @@ const StudentDashboard = () => {
             {isLoading ? [1, 2, 3, 4].map((i) => <CourseCardSkeleton key={i} />) : courses.map((item) => (
               <GlassCard 
                 key={item._id} 
-                onClick={() => setSelectedCourse(item)}
+                onClick={() => navigate('/courses', { state: { openCourseId: item._id } })}
                 className="w-[260px] md:w-[310px] shrink-0 snap-start bg-white/70 border border-indigo-50/50 hover:border-indigo-200 hover:shadow-md transition-all cursor-pointer p-5"
               >
                 <div className="w-full aspect-video bg-gradient-to-br from-indigo-50/50 to-purple-50/50 rounded-xl mb-4 flex items-center justify-center text-xl font-bold text-indigo-600/5 shrink-0 overflow-hidden relative border border-indigo-50/40">
@@ -413,7 +341,7 @@ const StudentDashboard = () => {
                 
                 <span className="text-[10px] font-black text-indigo-600 uppercase tracking-widest">{item.category}</span>
                 <h3 className="font-extrabold text-sm md:text-base mb-1 line-clamp-1 text-indigo-950 mt-1">{item.title}</h3>
-                <p className="text-xs text-slate-500 font-semibold mb-4">By {item.instructor}</p>
+                <p className="text-xs text-slate-500 font-semibold mb-4">By {item.instructor?.name || item.instructor}</p>
                 
                 <div className="flex items-center justify-between text-xs font-bold text-slate-500 pt-4 border-t border-indigo-50/40">
                   <span className="flex items-center gap-1.5"><Clock size={14} className="text-indigo-500" /> {item.duration}</span>
@@ -443,7 +371,35 @@ const StudentDashboard = () => {
                     <div className="w-12 h-12 bg-indigo-50 border border-indigo-100/50 rounded-xl flex items-center justify-center text-indigo-600 font-black text-sm">
                       {item.company.charAt(0)}
                     </div>
-                    <span className="bg-emerald-50 text-emerald-700 border border-emerald-100/50 text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full">Open Now</span>
+                    {(() => {
+                      const app = applications.find(a => (a.appliedFor?._id || a.appliedFor) === item._id);
+                      if (!app) {
+                        return (
+                          <span className="bg-emerald-50 text-emerald-700 border border-emerald-100/50 text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full">
+                            Open Now
+                          </span>
+                        );
+                      }
+                      if (app.status === 'Accepted') {
+                        return (
+                          <span className="bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full">
+                            Accepted
+                          </span>
+                        );
+                      }
+                      if (app.status === 'Rejected') {
+                        return (
+                          <span className="bg-rose-50 text-rose-700 border border-rose-100 text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full">
+                            Rejected
+                          </span>
+                        );
+                      }
+                      return (
+                        <span className="bg-amber-50 text-amber-700 border border-amber-100 text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full">
+                          Pending
+                        </span>
+                      );
+                    })()}
                   </div>
                   <h3 className="font-extrabold text-base md:text-lg text-indigo-950 mb-1 line-clamp-1">{item.title}</h3>
                   <p className="text-xs text-slate-500 font-semibold mb-4">{item.company} • {item.location}</p>
@@ -455,15 +411,29 @@ const StudentDashboard = () => {
                   >
                     Details
                   </button>
-                  <button 
-                    onClick={() => {
-                      setSelectedInternship(item);
-                      setIsApplying(true);
-                    }}
-                    className="flex-1 py-2 text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl cursor-pointer shadow-sm transition-all"
-                  >
-                    Apply
-                  </button>
+                  {(() => {
+                    const app = applications.find(a => (a.appliedFor?._id || a.appliedFor) === item._id);
+                    return (
+                      <button 
+                        onClick={() => {
+                          if (app) {
+                            toast.error("You have already applied for this internship.");
+                            return;
+                          }
+                          setSelectedInternship(item);
+                          setIsApplying(true);
+                        }}
+                        disabled={!!app}
+                        className={`flex-1 py-2 text-xs font-bold rounded-xl cursor-pointer shadow-sm transition-all ${
+                          app 
+                            ? 'bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed' 
+                            : 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                        }`}
+                      >
+                        {app ? 'Applied' : 'Apply'}
+                      </button>
+                    );
+                  })()}
                 </div>
               </GlassCard>
             ))}
@@ -511,7 +481,7 @@ const StudentDashboard = () => {
               <div className="grid grid-cols-2 gap-4 bg-indigo-50/30 border border-indigo-100/30 rounded-2xl p-4 text-xs font-semibold text-slate-500">
                 <span className="flex items-center gap-1.5"><Clock size={14} className="text-indigo-600" /> Duration: {selectedCourse.duration}</span>
                 <span className="flex items-center gap-1.5 text-amber-500"><Star size={14} fill="currentColor" /> Rating: {selectedCourse.rating}</span>
-                <span className="flex items-center gap-1.5"><Users size={14} className="text-indigo-600" /> Instructor: {selectedCourse.instructor}</span>
+                <span className="flex items-center gap-1.5"><Users size={14} className="text-indigo-600" /> Instructor: {selectedCourse.instructor?.name || selectedCourse.instructor}</span>
                 <span className="flex items-center gap-1.5"><Globe size={14} className="text-indigo-600" /> Language: English</span>
               </div>
 

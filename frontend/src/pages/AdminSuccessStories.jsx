@@ -15,7 +15,7 @@ const AdminSuccessStories = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [formData, setFormData] = useState({
-    studentName: '', company: '', role: '', package: '', story: '', studentImage: ''
+    studentName: '', company: '', role: '', package: '', story: '', studentImage: '', rating: 5
   });
 
   const token = localStorage.getItem('token');
@@ -42,7 +42,7 @@ const AdminSuccessStories = () => {
       await addSuccessStory(formData, token);
       toast.success("Success story added!", { id: loading });
       setShowModal(false);
-      setFormData({ studentName: '', company: '', role: '', package: '', story: '', studentImage: '' });
+      setFormData({ studentName: '', company: '', role: '', package: '', story: '', studentImage: '', rating: 5 });
       loadStories();
     } catch (err) {
       toast.error(err.message || "Failed to add story", { id: loading });
@@ -130,9 +130,16 @@ const AdminSuccessStories = () => {
                     </button>
                   </div>
                   
-                  <span className="bg-green-50 text-green-600 border border-green-100 px-3 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider block w-fit mb-4">
-                    💰 {story.package}
-                  </span>
+                  <div className="flex items-center justify-between mb-4 select-none">
+                    <span className="bg-green-50 text-green-600 border border-green-100 px-3 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider block w-fit">
+                      💰 {story.package}
+                    </span>
+                    <div className="flex gap-0.5 text-amber-400">
+                      {Array.from({ length: story.rating || 5 }).map((_, i) => (
+                        <Star key={i} size={12} fill="currentColor" />
+                      ))}
+                    </div>
+                  </div>
 
                   <p className="text-xs text-text-muted font-medium italic leading-relaxed line-clamp-4">
                     "{story.story}"
@@ -194,14 +201,30 @@ const AdminSuccessStories = () => {
                     />
                   </div>
                 </div>
-                <div className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-text-muted ml-1">Student Image URL (Optional)</label>
-                  <input 
-                    type="text" placeholder="https://..."
-                    className="w-full px-4 py-3 bg-gray-50 rounded-xl focus:ring-2 focus:ring-accent-blue outline-none transition-all text-sm font-bold"
-                    value={formData.studentImage}
-                    onChange={(e) => setFormData({...formData, studentImage: e.target.value})}
-                  />
+                <div className="grid grid-cols-3 gap-4">
+                  <div className="col-span-2 space-y-1.5">
+                    <label className="text-[10px] font-black uppercase tracking-widest text-text-muted ml-1">Student Image URL (Optional)</label>
+                    <input 
+                      type="text" placeholder="https://..."
+                      className="w-full px-4 py-3 bg-gray-50 rounded-xl focus:ring-2 focus:ring-accent-blue outline-none transition-all text-sm font-bold"
+                      value={formData.studentImage}
+                      onChange={(e) => setFormData({...formData, studentImage: e.target.value})}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-[10px] font-black uppercase tracking-widest text-text-muted ml-1">Rating (1-5)</label>
+                    <select
+                      className="w-full px-4 py-3 bg-gray-50 rounded-xl focus:ring-2 focus:ring-accent-blue outline-none transition-all text-sm font-bold cursor-pointer"
+                      value={formData.rating}
+                      onChange={(e) => setFormData({...formData, rating: parseInt(e.target.value)})}
+                    >
+                      <option value="5">5 Stars</option>
+                      <option value="4">4 Stars</option>
+                      <option value="3">3 Stars</option>
+                      <option value="2">2 Stars</option>
+                      <option value="1">1 Star</option>
+                    </select>
+                  </div>
                 </div>
                 <div className="space-y-1.5">
                   <label className="text-[10px] font-black uppercase tracking-widest text-text-muted ml-1">Story / Quote</label>

@@ -14,6 +14,7 @@ const EducatorResources = () => {
   const [resources, setResources] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
+  const [filterCourseId, setFilterCourseId] = useState('');
   const [showModal, setShowModal] = useState(false);
   
   const [formData, setFormData] = useState({
@@ -105,10 +106,12 @@ const EducatorResources = () => {
     }
   };
 
-  const filteredResources = resources.filter(res => 
-    res.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    res.courseTitle.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredResources = resources.filter(res => {
+    const matchesSearch = res.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                          res.courseTitle.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesCourse = filterCourseId === '' || res.courseId === filterCourseId;
+    return matchesSearch && matchesCourse;
+  });
 
   return (
     <StudentLayout>
@@ -133,19 +136,33 @@ const EducatorResources = () => {
           )}
         </div>
 
-        {/* Search */}
-        <GlassCard className="p-4 bg-white border-gray-100 shadow-soft">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
-            <input 
-              type="text" 
-              placeholder="Search resources by title or course name..."
-              className="w-full pl-10 pr-4 py-3 bg-gray-50 border-none rounded-2xl text-sm focus:ring-2 focus:ring-accent-blue outline-none transition-all"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
-          </div>
-        </GlassCard>
+        {/* Search and Filter */}
+        <div className="flex flex-col md:flex-row gap-4">
+          <GlassCard className="p-4 bg-white border-gray-100 shadow-soft flex-1">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+              <input 
+                type="text" 
+                placeholder="Search resources by title or course name..."
+                className="w-full pl-10 pr-4 py-3 bg-gray-50 border-none rounded-2xl text-sm focus:ring-2 focus:ring-accent-blue outline-none transition-all"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
+          </GlassCard>
+          <GlassCard className="p-4 bg-white border-gray-100 shadow-soft w-full md:w-64 flex-shrink-0">
+            <select
+              className="w-full h-full px-4 py-3 bg-gray-50 border-none rounded-2xl text-sm focus:ring-2 focus:ring-accent-blue outline-none transition-all font-semibold text-text-main appearance-none"
+              value={filterCourseId}
+              onChange={(e) => setFilterCourseId(e.target.value)}
+            >
+              <option value="">All My Courses</option>
+              {courses.map(course => (
+                <option key={course._id} value={course._id}>{course.title}</option>
+              ))}
+            </select>
+          </GlassCard>
+        </div>
 
         {/* Resources Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

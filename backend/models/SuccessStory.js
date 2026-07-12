@@ -21,6 +21,12 @@ const SuccessStorySchema = new mongoose.Schema({
     type: String,
     required: [true, 'Please add the success story text'],
   },
+  rating: {
+    type: Number,
+    min: 1,
+    max: 5,
+    default: 5,
+  },
   studentImage: {
     type: String,
     default: '', // Optional image URL

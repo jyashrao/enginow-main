@@ -68,6 +68,14 @@ const CourseSchema = new mongoose.Schema({
     type: Boolean,
     default: false,
   },
+  youtubeUrl: {
+    type: String,
+    default: '',
+  },
+  description: {
+    type: String,
+    default: '',
+  },
   createdAt: {
     type: Date,
     default: Date.now,

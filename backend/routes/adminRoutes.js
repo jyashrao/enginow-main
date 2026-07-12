@@ -9,6 +9,8 @@ const {
   getBlogs,
   getApplications,
   updateApplicationStatus,
+  getTelemetryHUD,
+  getSubscriptions,
 } = require('../controllers/adminController');
 const { protect, authorize } = require('../middleware/authMiddleware');
 
@@ -18,6 +20,12 @@ const { protect, authorize } = require('../middleware/authMiddleware');
  */
 router.use(protect);
 router.use(authorize('Admin'));
+
+// Telemetry HUD
+router.get('/telemetry', getTelemetryHUD);
+router.get('/subscriptions', getSubscriptions);
+
+
 
 // Educator Management
 router.post('/create-educator', createEducator);

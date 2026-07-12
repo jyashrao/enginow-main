@@ -1,6 +1,8 @@
 const User = require('../models/User');
 const Blog = require('../models/Blog');
 const Application = require('../models/Application');
+const NotifySignup = require('../models/NotifySignup');
+
 
 /**
  * @desc    Create Educator account (Admin Only)
@@ -229,6 +231,43 @@ const getBlogs = async (req, res) => {
   }
 };
 
+/**
+ * @desc    Get telemetry HUD stats (Admin Only)
+ * @route   GET /api/admin/telemetry
+ * @access  Private/Admin
+ */
+const getTelemetryHUD = async (req, res) => {
+  try {
+    const totalUsers = await User.countDocuments({ role: 'Student' });
+    const totalEducators = await User.countDocuments({ role: 'Educator' });
+    const pendingCareers = await Application.countDocuments({ status: 'Pending' });
+    const pendingBlogs = await Blog.countDocuments({ isApproved: false });
+
+    res.json({
+      totalUsers,
+      totalEducators,
+      pendingCareers,
+      pendingBlogs,
+    });
+  } catch (error) {
+    res.status(500).json({ message: 'Error fetching telemetry data' });
+  }
+};
+
+/**
+ * @desc    Get all email subscriptions (Admin Only)
+ * @route   GET /api/admin/subscriptions
+ * @access  Private/Admin
+ */
+const getSubscriptions = async (req, res) => {
+  try {
+    const subscriptions = await NotifySignup.find().sort({ createdAt: -1 });
+    res.json(subscriptions);
+  } catch (error) {
+    res.status(500).json({ message: 'Error fetching subscriptions' });
+  }
+};
+
 module.exports = {
   createEducator,
   getUsers,
@@ -238,4 +277,8 @@ module.exports = {
   getBlogs,
   getApplications,
   updateApplicationStatus,
+  getTelemetryHUD,
+  getSubscriptions,
 };
+
+

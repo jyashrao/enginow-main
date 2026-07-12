@@ -63,14 +63,14 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen w-full flex flex-col lg:flex-row bg-gradient-to-br from-[#f8fafc] via-[#f1f5f9] to-[#e8e6f4] transition-colors duration-300 overflow-x-hidden relative">
+    <div className="min-h-screen w-full flex flex-col lg:flex-row bg-gradient-to-br from-[#f8fafc] via-[#f1f5f9] to-[#e8e6f4] dark:from-[#050705] dark:via-[#070a08] dark:to-[#0a0d0a] transition-colors duration-300 overflow-x-hidden relative">
       
       {/* Floating Back Button */}
       <motion.button
         onClick={() => navigate(-1)}
         whileHover={{ x: -4, scale: 1.02 }}
         whileTap={{ scale: 0.98 }}
-        className="absolute top-6 left-6 lg:left-8 z-30 flex items-center gap-2 px-4 py-2 bg-white/40 border border-white/50 backdrop-blur-md rounded-full text-sm font-semibold text-text-main hover:bg-white/60 transition-all cursor-pointer shadow-soft"
+        className="absolute top-6 left-6 lg:left-8 z-30 flex items-center gap-2 px-4 py-2 bg-white/40 dark:bg-emerald-950/20 border border-white/50 dark:border-emerald-900/30 backdrop-blur-md rounded-full text-sm font-semibold text-text-main dark:text-emerald-50 hover:bg-white/60 dark:hover:bg-emerald-955/40 transition-all cursor-pointer shadow-soft"
       >
         <ArrowLeft size={16} />
         <span>Back</span>
@@ -111,19 +111,19 @@ const Login = () => {
           transition={{ duration: 0.6, ease: "easeOut" }}
           className="w-full max-w-md"
         >
-          <GlassCard className="p-8 md:p-10 flex flex-col shadow-soft border border-white/40 bg-white/35 backdrop-blur-3xl relative overflow-hidden">
+          <GlassCard className="p-8 md:p-10 flex flex-col shadow-soft border border-white/40 dark:border-emerald-900/20 bg-white/35 dark:bg-[#111612]/35 backdrop-blur-3xl relative overflow-hidden">
             {/* Subtle top glow */}
-            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-accent-blue/20 to-transparent" />
+            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-accent-blue/20 dark:via-emerald-500/20 to-transparent" />
 
             <div className="flex flex-col items-center text-center mb-8">
               <motion.div 
                 whileHover={{ rotate: 10, scale: 1.1 }}
-                className="w-16 h-16 bg-accent-blue/15 border border-accent-blue/20 rounded-2xl flex items-center justify-center text-accent-blue mb-4 shadow-inner"
+                className="w-16 h-16 bg-accent-blue/15 dark:bg-emerald-500/10 border border-accent-blue/20 dark:border-emerald-900/20 rounded-2xl flex items-center justify-center text-accent-blue dark:text-emerald-450 mb-4 shadow-inner"
               >
                 <ShieldCheck size={32} />
               </motion.div>
-              <h1 className="text-3xl font-black text-text-main mb-2 tracking-tight">Welcome Back</h1>
-              <p className="text-text-muted font-medium text-sm">Enter your details to sign in to your account.</p>
+              <h1 className="text-3xl font-black text-text-main dark:text-emerald-50 mb-2 tracking-tight">Welcome Back</h1>
+              <p className="text-text-muted dark:text-slate-350 font-medium text-sm">Enter your details to sign in to your account.</p>
             </div>
 
             <AnimatePresence mode="wait">
@@ -132,7 +132,7 @@ const Login = () => {
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: 'auto' }}
                   exit={{ opacity: 0, height: 0 }}
-                  className="mb-6 p-3 bg-red-50 border border-red-100 rounded-xl text-red-600 text-xs font-bold text-center flex items-center justify-center gap-2"
+                  className="mb-6 p-3 bg-red-50 dark:bg-red-950/20 border border-red-100 dark:border-red-900/30 rounded-xl text-red-600 dark:text-red-400 text-xs font-bold text-center flex items-center justify-center gap-2"
                 >
                   <div className="w-1 h-1 bg-red-600 rounded-full animate-ping" />
                   {error}
@@ -142,14 +142,14 @@ const Login = () => {
 
             <form onSubmit={handleManualLogin} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="text-[10px] font-black uppercase tracking-widest text-text-muted ml-1">Email Address</label>
+                <label className="text-[10px] font-black uppercase tracking-widest text-text-muted dark:text-slate-450 ml-1">Email Address</label>
                 <div className="relative group">
-                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-text-muted group-focus-within:text-accent-blue transition-colors" size={18} />
+                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-text-muted dark:text-slate-450 group-focus-within:text-accent-blue dark:group-focus-within:text-emerald-400 transition-colors" size={18} />
                   <input 
                     type="email" 
                     placeholder="name@company.com"
                     required
-                    className="w-full pl-12 pr-4 py-3.5 bg-white/40 border border-white/50 rounded-2xl focus:outline-none focus:ring-2 focus:ring-accent-blue/20 focus:bg-white/70 focus:border-accent-blue/30 transition-all text-text-main text-sm font-medium"
+                    className="w-full pl-12 pr-4 py-3.5 bg-white/40 dark:bg-zinc-900/30 border border-white/50 dark:border-zinc-800/40 rounded-2xl focus:outline-none focus:ring-2 focus:ring-accent-blue/20 dark:focus:ring-emerald-950/20 focus:bg-white/70 dark:focus:bg-zinc-900/60 focus:border-accent-blue/30 dark:focus:border-emerald-500/30 transition-all text-text-main dark:text-emerald-50 text-sm font-medium"
                     value={formData.email}
                     onChange={(e) => setFormData({...formData, email: e.target.value})}
                   />
@@ -158,16 +158,16 @@ const Login = () => {
 
               <div className="space-y-1.5">
                 <div className="flex justify-between items-center ml-1">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-text-muted">Password</label>
-                  <a href="#" className="text-[10px] font-bold text-accent-blue hover:underline">Forgot?</a>
+                  <label className="text-[10px] font-black uppercase tracking-widest text-text-muted dark:text-slate-455">Password</label>
+                  <a href="#" className="text-[10px] font-bold text-accent-blue dark:text-emerald-400 hover:underline">Forgot?</a>
                 </div>
                 <div className="relative group">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-text-muted group-focus-within:text-accent-blue transition-colors" size={18} />
+                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-text-muted dark:text-slate-455 group-focus-within:text-accent-blue dark:group-focus-within:text-emerald-400 transition-colors" size={18} />
                   <input 
                     type="password" 
                     placeholder="••••••••"
                     required
-                    className="w-full pl-12 pr-4 py-3.5 bg-white/40 border border-white/50 rounded-2xl focus:outline-none focus:ring-2 focus:ring-accent-blue/20 focus:bg-white/70 focus:border-accent-blue/30 transition-all text-text-main text-sm font-medium"
+                    className="w-full pl-12 pr-4 py-3.5 bg-white/40 dark:bg-zinc-900/30 border border-white/50 dark:border-zinc-800/40 rounded-2xl focus:outline-none focus:ring-2 focus:ring-accent-blue/20 dark:focus:ring-emerald-950/20 focus:bg-white/70 dark:focus:bg-zinc-900/60 focus:border-accent-blue/30 dark:focus:border-emerald-500/30 transition-all text-text-main dark:text-emerald-50 text-sm font-medium"
                     value={formData.password}
                     onChange={(e) => setFormData({...formData, password: e.target.value})}
                   />

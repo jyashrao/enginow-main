@@ -17,16 +17,9 @@ const AdminCourses = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [editingCourse, setEditingCourse] = useState(null);
-  const [showResourcesModal, setShowResourcesModal] = useState(false);
-  const [selectedCourse, setSelectedCourse] = useState(null);
   const [formData, setFormData] = useState({
-    title: '', instructor: '', duration: '', category: 'Web Development', tag: '', isComingSoon: false
+    title: '', instructor: '', duration: '', category: 'Web Development', tag: '', isComingSoon: false, youtubeUrl: '', description: ''
   });
-
-  const handleViewResources = (course) => {
-    setSelectedCourse(course);
-    setShowResourcesModal(true);
-  };
 
   const token = localStorage.getItem('token');
   const location = useLocation();
@@ -83,7 +76,7 @@ const AdminCourses = () => {
       }
       setShowModal(false);
       setEditingCourse(null);
-      setFormData({ title: '', instructor: '', duration: '', category: 'Web Development', tag: '', isComingSoon: false });
+      setFormData({ title: '', instructor: '', duration: '', category: 'Web Development', tag: '', isComingSoon: false, youtubeUrl: '', description: '' });
       loadCourses();
     } catch (err) {
       toast.error(err.message || "Operation failed", { id: loading });
@@ -98,7 +91,9 @@ const AdminCourses = () => {
       duration: course.duration,
       category: course.category,
       tag: course.tag || '',
-      isComingSoon: course.isComingSoon || false
+      isComingSoon: course.isComingSoon || false,
+      youtubeUrl: course.youtubeUrl || '',
+      description: course.description || '',
     });
     setShowModal(true);
   };
@@ -187,12 +182,6 @@ const AdminCourses = () => {
                 <span className="flex items-center gap-1"><Clock size={14} className="text-accent-blue"/> {course.duration}</span>
                 <span className="flex items-center gap-1 text-yellow-500"><Star size={14} fill="currentColor"/> {course.rating}</span>
               </div>
-              <button 
-                onClick={() => handleViewResources(course)}
-                className="mt-4 w-full py-2 bg-gray-50 hover:bg-accent-blue/5 border border-gray-100 rounded-xl text-xs font-bold text-accent-blue transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                <BookOpen size={12} /> View Resources
-              </button>
             </GlassCard>
           ))}
         </div>
@@ -263,49 +252,31 @@ const AdminCourses = () => {
                     />
                   </div>
                 </div>
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-black uppercase tracking-widest text-text-muted ml-1">YouTube Preview Link</label>
+                  <input 
+                    type="url" required
+                    placeholder="https://www.youtube.com/watch?v=..."
+                    className="w-full px-4 py-3 bg-gray-50 rounded-xl focus:ring-2 focus:ring-accent-blue outline-none transition-all text-sm font-bold"
+                    value={formData.youtubeUrl}
+                    onChange={(e) => setFormData({...formData, youtubeUrl: e.target.value})}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-black uppercase tracking-widest text-text-muted ml-1">Course Description</label>
+                  <textarea 
+                    required rows="3"
+                    placeholder="Provide a brief course description..."
+                    className="w-full px-4 py-3 bg-gray-50 rounded-xl focus:ring-2 focus:ring-accent-blue outline-none transition-all text-sm font-medium resize-none"
+                    value={formData.description}
+                    onChange={(e) => setFormData({...formData, description: e.target.value})}
+                  />
+                </div>
                 <div className="flex gap-4 pt-4">
                   <PillButton variant="outline" className="flex-1 text-text-main justify-center" onClick={() => setShowModal(false)}>Cancel</PillButton>
                   <PillButton variant="primary" type="submit" className="flex-1 justify-center">{editingCourse ? 'Save Changes' : 'Create Course'}</PillButton>
                 </div>
               </form>
-            </GlassCard>
-          </div>
-        )}
-
-        {/* Read-Only Resources Modal */}
-        {showResourcesModal && selectedCourse && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-            <div className="absolute inset-0 bg-white/80 backdrop-blur-sm" onClick={() => setShowResourcesModal(false)}></div>
-            <GlassCard className="relative w-full max-w-lg bg-white p-8 rounded-[2rem] shadow-2xl border border-gray-100 animate-in fade-in zoom-in duration-300">
-              <h3 className="text-2xl font-black text-text-main mb-2">Course Syllabus Resources</h3>
-              <p className="text-text-muted text-xs font-medium mb-6">Read-only view. Access to add, update, or remove resources is only available to Educators.</p>
-              
-              <div className="space-y-3 max-h-[300px] overflow-y-auto pr-2">
-                {selectedCourse.resources && selectedCourse.resources.length > 0 ? (
-                  selectedCourse.resources.map((res, idx) => (
-                    <div key={idx} className="flex items-center justify-between p-4 bg-gray-50 border border-gray-100 rounded-2xl">
-                      <div className="flex items-center gap-3">
-                        <span className="text-xl">📂</span>
-                        <div>
-                          <p className="text-sm font-bold text-text-main">{res.name}</p>
-                          <p className="text-[10px] text-accent-blue font-bold uppercase tracking-widest">{res.type}</p>
-                        </div>
-                      </div>
-                      <a href={res.url} target="_blank" rel="noopener noreferrer" className="text-xs font-bold text-accent-blue hover:underline">
-                        Open Link ↗
-                      </a>
-                    </div>
-                  ))
-                ) : (
-                  <div className="text-center py-10 text-text-muted italic text-sm">No resources uploaded yet.</div>
-                )}
-              </div>
-              
-              <div className="mt-8">
-                <PillButton variant="outline" className="w-full text-text-main justify-center" onClick={() => setShowResourcesModal(false)}>
-                  Close View
-                </PillButton>
-              </div>
             </GlassCard>
           </div>
         )}

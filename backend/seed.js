@@ -10,6 +10,7 @@ const Training = require('./models/Training');
 const Ticket = require('./models/Ticket');
 const Blog = require('./models/Blog');
 const Resource = require('./models/Resource');
+const Application = require('./models/Application');
 
 // Load env vars
 dotenv.config();
@@ -53,6 +54,7 @@ const seedDatabase = async () => {
     await Ticket.deleteMany();
     await Blog.deleteMany();
     await Resource.deleteMany();
+    await Application.deleteMany();
     console.log('Old data cleared...');
 
     // 1. Create Users first to get IDs
@@ -207,7 +209,7 @@ const seedDatabase = async () => {
     ];
 
     const seededCourses = await Course.insertMany(coursesWithIds);
-    await Internship.insertMany(internships);
+    const seededInternships = await Internship.insertMany(internships);
 
     // 3. Create Training Programs linked to Instructor IDs
     const trainingPrograms = [
@@ -231,7 +233,7 @@ const seedDatabase = async () => {
       }
     ];
 
-    await Training.insertMany(trainingPrograms);
+    const seededTrainings = await Training.insertMany(trainingPrograms);
 
     // 4. Create Initial Support Ticket for Student
     const sampleTicket = await Ticket.create({
@@ -302,6 +304,41 @@ const seedDatabase = async () => {
       }
     ];
     await Resource.insertMany(sampleResources);
+
+    // 8. Seed initial applications
+    if (studentUserObj && seededInternships.length > 0) {
+      await Application.create([
+        {
+          user: studentUserObj._id,
+          appliedFor: seededInternships[0]._id,
+          onModel: 'Internship',
+          status: 'Pending',
+          resumeUrl: 'https://docs.google.com/document/d/1zdjFFz5I5s1rYnHNhb3cmd7kyhWPOV8I/edit?usp=drive_link',
+          appliedAt: new Date(Date.now() - 86400000 * 2), // 2 days ago
+        },
+        {
+          user: studentUserObj._id,
+          appliedFor: seededInternships[1]._id,
+          onModel: 'Internship',
+          status: 'Accepted',
+          resumeUrl: 'https://docs.google.com/document/d/1zdjFFz5I5s1rYnHNhb3cmd7kyhWPOV8I/edit?usp=drive_link',
+          appliedAt: new Date(Date.now() - 86400000), // 1 day ago
+        }
+      ]);
+    }
+    if (studentUserObj && seededTrainings.length > 0) {
+      await Application.create([
+        {
+          user: studentUserObj._id,
+          appliedFor: seededTrainings[0]._id,
+          onModel: 'Training',
+          status: 'Pending',
+          resumeUrl: 'https://docs.google.com/document/d/1zdjFFz5I5s1rYnHNhb3cmd7kyhWPOV8I/edit?usp=drive_link',
+          appliedAt: new Date(Date.now() - 86400000 * 3), // 3 days ago
+        }
+      ]);
+    }
+    console.log('Applications Seeded Successfully! ✅');
 
     console.log('Data & Users Seeded Successfully! ✅');
     process.exit();

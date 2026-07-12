@@ -137,6 +137,8 @@ const AdminInternships = () => {
     }
   };
 
+  const filteredApplications = applications.filter(app => app && app.appliedFor && app.user);
+
   return (
     <StudentLayout>
       <Toaster position="top-right" />
@@ -211,13 +213,13 @@ const AdminInternships = () => {
                    </button>
                  ))}
                </div>
-               <div className="text-xs font-bold text-text-muted">Total Found: {applications.length}</div>
+               <div className="text-xs font-bold text-text-muted">Total Found: {filteredApplications.length}</div>
             </div>
 
             {/* Application List */}
             <div className="space-y-4">
                {isLoading ? [1,2,3].map(i => <div key={i} className="h-28 bg-gray-50 animate-pulse rounded-3xl"></div>) : 
-                 applications.filter(app => app && app.appliedFor).map(app => (
+                 filteredApplications.map(app => (
                    <GlassCard key={app._id} className="p-6 bg-white border-gray-100 shadow-soft group hover:border-accent-blue/30 transition-all text-left">
                      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                         <div className="flex items-start gap-4">
@@ -256,10 +258,10 @@ const AdminInternships = () => {
                            <button className="p-2 text-gray-400 hover:text-accent-blue transition-all"><ChevronRight size={20}/></button>
                         </div>
                      </div>
-                   </GlassCard>
+                  </GlassCard>
                  ))
                }
-               {!isLoading && applications.length === 0 && (
+               {!isLoading && filteredApplications.length === 0 && (
                  <div className="py-20 text-center bg-gray-50 rounded-[2.5rem] border-2 border-dashed border-gray-100">
                     <p className="text-text-muted font-bold">No {appFilter.toLowerCase()} applications found.</p>
                  </div>
@@ -347,7 +349,7 @@ const AdminInternships = () => {
                   <div className="space-y-1">
                     <label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Type</label>
                     <select
-                      className="w-full px-4 py-2 bg-slate-50 border border-slate-100 rounded-xl outline-none focus:ring-2 focus:ring-accent-blue/20 font-semibold"
+                      className="w-full px-4 py-2 bg-slate-50 border border-slate-100 rounded-xl outline-none focus:ring-2 focus:ring-accent-blue/20 font-semibold cursor-pointer"
                       value={formFields.type}
                       onChange={(e) => setFormFields({...formFields, type: e.target.value})}
                     >
@@ -356,6 +358,7 @@ const AdminInternships = () => {
                       <option value="6 Months">6 Months Internship</option>
                       <option value="Pre-Placement Offer">Pre-Placement Offer</option>
                       <option value="Full-time">Full-time Job</option>
+                      <option value="Training">Training Program</option>
                     </select>
                   </div>
                   <div className="space-y-1">

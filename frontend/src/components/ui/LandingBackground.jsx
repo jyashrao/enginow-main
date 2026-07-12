@@ -36,15 +36,25 @@ export const LandingBackground = () => {
         this.angle += this.speed;
       }
 
-      draw(ctx, width, height) {
+      draw(ctx, width, height, isDark = false) {
         const screenX = this.x * width + Math.sin(this.angle) * (width * 0.04);
         const screenY = this.y * height + Math.cos(this.angle) * (height * 0.04);
         const radius = Math.min(width, height) * this.radiusPct;
 
+        let activeHue = this.hue;
+        let activeOpacity = this.opacity;
+
+        if (isDark) {
+          if (this.hue === 235) { activeHue = 145; activeOpacity = 0.06; }      // Emerald
+          else if (this.hue === 275) { activeHue = 160; activeOpacity = 0.05; } // Mint
+          else if (this.hue === 192) { activeHue = 135; activeOpacity = 0.04; } // Forest Green
+          else if (this.hue === 335) { activeHue = 150; activeOpacity = 0.04; } // Soft Sage
+        }
+
         const grad = ctx.createRadialGradient(screenX, screenY, 0, screenX, screenY, radius);
-        grad.addColorStop(0, `hsla(${this.hue}, 85%, 65%, ${this.opacity})`);
-        grad.addColorStop(0.5, `hsla(${this.hue}, 80%, 65%, ${this.opacity * 0.35})`);
-        grad.addColorStop(1, `hsla(${this.hue}, 80%, 65%, 0)`);
+        grad.addColorStop(0, `hsla(${activeHue}, 85%, 65%, ${activeOpacity})`);
+        grad.addColorStop(0.5, `hsla(${activeHue}, 80%, 65%, ${activeOpacity * 0.35})`);
+        grad.addColorStop(1, `hsla(${activeHue}, 80%, 65%, 0)`);
 
         ctx.fillStyle = grad;
         ctx.beginPath();
@@ -162,8 +172,12 @@ export const LandingBackground = () => {
         if (this.y > height + 20) this.y = -20;
       }
 
-      draw(ctx) {
-        ctx.fillStyle = `hsla(${this.hue}, 90%, 65%, ${this.opacity})`;
+      draw(ctx, isDark = false) {
+        let activeHue = this.hue;
+        if (isDark) {
+          activeHue = this.baseHue === 190 ? 145 : 165;
+        }
+        ctx.fillStyle = `hsla(${activeHue}, 90%, ${isDark ? '55%' : '65%'}, ${this.opacity})`;
         ctx.beginPath();
         ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
         ctx.fill();
@@ -198,14 +212,16 @@ export const LandingBackground = () => {
 
     // Animation Loop
     const animate = (time) => {
-      // Clean, premium slate/indigo background
-      ctx.fillStyle = '#f8fafc';
+      const isDark = document.documentElement.classList.contains('dark');
+
+      // Clean, premium slate/indigo or obsidian/green background
+      ctx.fillStyle = isDark ? '#070a08' : '#f8fafc';
       ctx.fillRect(0, 0, width, height);
 
       // 1. Draw shifting aurora orbs
       nebulae.forEach(nebula => {
         nebula.update();
-        nebula.draw(ctx, width, height);
+        nebula.draw(ctx, width, height, isDark);
       });
 
       // 2. Update particle positions
@@ -224,7 +240,9 @@ export const LandingBackground = () => {
           if (dist < 55) {
             // Lines are brighter if particles are close
             const lineOpacity = (55 - dist) / 55 * 0.12 * Math.min(p1.opacity, p2.opacity);
-            ctx.strokeStyle = `rgba(99, 102, 241, ${lineOpacity})`;
+            ctx.strokeStyle = isDark 
+              ? `rgba(16, 185, 129, ${lineOpacity * 1.8})` 
+              : `rgba(99, 102, 241, ${lineOpacity})`;
             ctx.beginPath();
             ctx.moveTo(p1.x, p1.y);
             ctx.lineTo(p2.x, p2.y);
@@ -234,7 +252,7 @@ export const LandingBackground = () => {
       }
 
       // 4. Draw particles on top of lines
-      particles.forEach(p => p.draw(ctx));
+      particles.forEach(p => p.draw(ctx, isDark));
 
       // 5. Draw mouse glow overlay
       if (mouse.active && mouse.x !== null && mouse.y !== null) {
@@ -242,10 +260,17 @@ export const LandingBackground = () => {
           mouse.x, mouse.y, 0,
           mouse.x, mouse.y, 160
         );
-        cursorGlow.addColorStop(0, 'rgba(255, 255, 255, 0.45)');
-        cursorGlow.addColorStop(0.35, 'rgba(129, 140, 248, 0.08)');
-        cursorGlow.addColorStop(0.7, 'rgba(129, 140, 248, 0.02)');
-        cursorGlow.addColorStop(1, 'rgba(129, 140, 248, 0)');
+        if (isDark) {
+          cursorGlow.addColorStop(0, 'rgba(16, 185, 129, 0.2)');
+          cursorGlow.addColorStop(0.35, 'rgba(52, 211, 153, 0.05)');
+          cursorGlow.addColorStop(0.7, 'rgba(52, 211, 153, 0.01)');
+          cursorGlow.addColorStop(1, 'rgba(52, 211, 153, 0)');
+        } else {
+          cursorGlow.addColorStop(0, 'rgba(255, 255, 255, 0.45)');
+          cursorGlow.addColorStop(0.35, 'rgba(129, 140, 248, 0.08)');
+          cursorGlow.addColorStop(0.7, 'rgba(129, 140, 248, 0.02)');
+          cursorGlow.addColorStop(1, 'rgba(129, 140, 248, 0)');
+        }
 
         ctx.fillStyle = cursorGlow;
         ctx.beginPath();

@@ -6,16 +6,18 @@ import PillButton from '../components/ui/PillButton';
 import { 
   ShieldCheck, Users, Ticket as TicketIcon, Search, 
   Filter, MoreHorizontal, Trash2, ExternalLink,
-  Edit3, Briefcase, Target, PlayCircle, LifeBuoy, Folder, X, Plus, Award
+  Edit3, Briefcase, Target, PlayCircle, LifeBuoy, Folder, X, Plus, Award, User as UserIcon, Mail
 } from 'lucide-react';
 import toast, { Toaster } from 'react-hot-toast';
-import { fetchAllUsers, fetchApplications, fetchAdminBlogs } from '../services/api';
+import { fetchAdminTelemetry, fetchSetting, updateSetting } from '../services/api';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(true);
-  const [stats, setStats] = useState({ users: 0, pendingApps: 0, pendingBlogs: 0 });
+  const [stats, setStats] = useState({ totalUsers: 0, totalEducators: 0, pendingCareers: 0, pendingBlogs: 0 });
+  const [youtubeLink, setYoutubeLink] = useState('');
+  const [isUpdatingLink, setIsUpdatingLink] = useState(false);
 
   // Add course modal state
   const [isCourseModalOpen, setIsCourseModalOpen] = useState(false);
@@ -33,17 +35,8 @@ const AdminDashboard = () => {
   useEffect(() => {
     const getStats = async () => {
       try {
-        const [users, apps, blogs] = await Promise.all([
-          fetchAllUsers(token).catch(() => Array.from({ length: 42 })),
-          fetchApplications({ status: 'Pending' }, token).catch(() => Array.from({ length: 3 })),
-          fetchAdminBlogs('Pending', token).catch(() => Array.from({ length: 5 }))
-        ]);
-
-        setStats({
-          users: users?.length || 42,
-          pendingApps: apps?.length || 3,
-          pendingBlogs: blogs?.length || 5
-        });
+        const data = await fetchAdminTelemetry(token);
+        setStats(data);
       } catch (err) {
         console.error("Stats Error:", err);
       } finally {
@@ -51,6 +44,16 @@ const AdminDashboard = () => {
       }
     };
     getStats();
+
+    const loadSettings = async () => {
+      try {
+        const setting = await fetchSetting('demo_video_url');
+        if (setting && setting.value) setYoutubeLink(setting.value);
+      } catch (err) {
+        console.error("Failed to load setting:", err);
+      }
+    };
+    loadSettings();
   }, []);
 
   const handleAddCourse = (e) => {
@@ -77,6 +80,22 @@ const AdminDashboard = () => {
     setEducatorEmail('');
   };
 
+  const handleUpdateYoutubeLink = async (e) => {
+    e.preventDefault();
+    if (!youtubeLink) return toast.error("Please enter a link");
+    
+    setIsUpdatingLink(true);
+    const toastId = toast.loading("Updating YouTube demo link...");
+    try {
+      await updateSetting('demo_video_url', youtubeLink, token);
+      toast.success("YouTube demo link updated successfully!", { id: toastId });
+    } catch (err) {
+      toast.error(err.message || "Failed to update link", { id: toastId });
+    } finally {
+      setIsUpdatingLink(false);
+    }
+  };
+
   return (
     <StudentLayout>
       <Toaster position="top-right" />
@@ -94,15 +113,26 @@ const AdminDashboard = () => {
         </div>
 
         {/* Admin Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           <GlassCard className="p-6 bg-white/70 border-indigo-50/50 shadow-sm">
             <div className="flex items-center gap-5">
               <div className="w-14 h-14 bg-indigo-50 border border-indigo-100/50 rounded-2xl flex items-center justify-center text-indigo-600 shrink-0">
                 <Users size={28} />
               </div>
               <div>
-                <p className="text-xs font-black text-slate-400 uppercase tracking-wider">Registered Users</p>
-                <p className="text-3xl font-black text-indigo-950 mt-1">{isLoading ? '...' : stats.users}</p>
+                <p className="text-xs font-black text-slate-400 uppercase tracking-wider">Total Users</p>
+                <p className="text-3xl font-black text-indigo-950 mt-1">{isLoading ? '...' : stats.totalUsers}</p>
+              </div>
+            </div>
+          </GlassCard>
+          <GlassCard className="p-6 bg-white/70 border-indigo-50/50 shadow-sm">
+            <div className="flex items-center gap-5">
+              <div className="w-14 h-14 bg-emerald-50 border border-emerald-100/50 rounded-2xl flex items-center justify-center text-emerald-600 shrink-0">
+                <UserIcon size={28} />
+              </div>
+              <div>
+                <p className="text-xs font-black text-slate-400 uppercase tracking-wider">Total Educators</p>
+                <p className="text-3xl font-black text-indigo-950 mt-1">{isLoading ? '...' : stats.totalEducators}</p>
               </div>
             </div>
           </GlassCard>
@@ -112,8 +142,8 @@ const AdminDashboard = () => {
                 <Briefcase size={28} />
               </div>
               <div>
-                <p className="text-xs font-black text-slate-400 uppercase tracking-wider">Pending Apps</p>
-                <p className="text-3xl font-black text-indigo-950 mt-1">{isLoading ? '...' : stats.pendingApps}</p>
+                <p className="text-xs font-black text-slate-400 uppercase tracking-wider">Pending Careers</p>
+                <p className="text-3xl font-black text-indigo-950 mt-1">{isLoading ? '...' : stats.pendingCareers}</p>
               </div>
             </div>
           </GlassCard>
@@ -123,7 +153,7 @@ const AdminDashboard = () => {
                 <Edit3 size={28} />
               </div>
               <div>
-                <p className="text-xs font-black text-slate-400 uppercase tracking-wider">Blog Requests</p>
+                <p className="text-xs font-black text-slate-400 uppercase tracking-wider">Pending Blogs</p>
                 <p className="text-3xl font-black text-indigo-950 mt-1">{isLoading ? '...' : stats.pendingBlogs}</p>
               </div>
             </div>
@@ -131,56 +161,74 @@ const AdminDashboard = () => {
         </div>
 
         {/* Quick Links / Actions */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 gap-8">
            <GlassCard hoverEffect={true} className="p-8 bg-white/70 border-indigo-50/50 shadow-sm">
               <h2 className="text-xl font-black text-indigo-950 mb-6">Quick Actions</h2>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
                  <button 
                     onClick={() => navigate('/admin/users?onboard=true')}
                     className="flex flex-col items-center justify-center p-6 bg-white/80 rounded-3xl hover:bg-indigo-50/30 transition-all border border-indigo-100/20 hover:border-indigo-400/30 cursor-pointer shadow-sm"
                  >
                     <Plus className="text-indigo-600 mb-2" size={24}/>
-                    <span className="text-xs font-bold text-indigo-950">Add Educator</span>
+                    <span className="text-xs font-bold text-indigo-950 text-center">Add Educator</span>
                  </button>
                  <button 
                     onClick={() => navigate('/admin/courses?new=true')}
                     className="flex flex-col items-center justify-center p-6 bg-white/80 rounded-3xl hover:bg-indigo-50/30 transition-all border border-indigo-100/20 hover:border-indigo-400/30 cursor-pointer shadow-sm"
                  >
                     <PlayCircle className="text-indigo-600 mb-2" size={24}/>
-                    <span className="text-xs font-bold text-indigo-950">Add Course</span>
+                    <span className="text-xs font-bold text-indigo-950 text-center">Add Course</span>
                  </button>
                  <button 
                     onClick={() => navigate('/support/manage')}
                     className="flex flex-col items-center justify-center p-6 bg-white/80 rounded-3xl hover:bg-indigo-50/30 transition-all border border-indigo-100/20 hover:border-indigo-400/30 cursor-pointer shadow-sm"
                  >
                     <LifeBuoy className="text-indigo-600 mb-2" size={24}/>
-                    <span className="text-xs font-bold text-indigo-950">Support Desk</span>
+                    <span className="text-xs font-bold text-indigo-950 text-center">Support Desk</span>
                  </button>
                  <button 
-                    onClick={() => navigate('/resources')}
+                    onClick={() => navigate('/admin/subscriptions')}
                     className="flex flex-col items-center justify-center p-6 bg-white/80 rounded-3xl hover:bg-indigo-50/30 transition-all border border-indigo-100/20 hover:border-indigo-400/30 cursor-pointer shadow-sm"
                  >
-                    <Folder className="text-indigo-600 mb-2" size={24}/>
-                    <span className="text-xs font-bold text-indigo-950">Course Resources</span>
+                    <Mail className="text-indigo-600 mb-2" size={24}/>
+                    <span className="text-xs font-bold text-indigo-950 text-center">Subscriptions</span>
                  </button>
                  <button 
                     onClick={() => navigate('/admin/success-stories')}
-                    className="flex flex-col items-center justify-center p-6 bg-white/80 rounded-3xl hover:bg-indigo-50/30 transition-all border border-indigo-100/20 hover:border-indigo-400/30 cursor-pointer shadow-sm col-span-2"
+                    className="flex flex-col items-center justify-center p-6 bg-white/80 rounded-3xl hover:bg-indigo-50/30 transition-all border border-indigo-100/20 hover:border-indigo-400/30 cursor-pointer shadow-sm col-span-2 md:col-span-1"
                  >
                     <Award className="text-indigo-600 mb-2" size={24}/>
-                    <span className="text-xs font-bold text-indigo-950">Manage Success Stories</span>
+                    <span className="text-xs font-bold text-indigo-950 text-center">Manage Success Stories</span>
                  </button>
               </div>
            </GlassCard>
-
-           <GlassCard hoverEffect={true} className="p-8 bg-white/70 border-indigo-50/50 shadow-sm flex flex-col items-center justify-center text-center">
-              <div className="w-20 h-20 bg-emerald-50 border border-emerald-100/50 rounded-full flex items-center justify-center text-emerald-600 mb-6 shadow-sm">
-                 <ShieldCheck size={40} />
-              </div>
-              <h2 className="text-2xl font-black text-indigo-950 mb-2">System Secure</h2>
-              <p className="text-slate-500 text-sm font-semibold max-w-xs leading-relaxed">All platform activities are being monitored. RBAC configurations are verified and operational.</p>
-           </GlassCard>
         </div>
+
+         {/* Settings & Configurations */}
+         <div className="grid grid-cols-1 gap-8 mt-8">
+            <GlassCard hoverEffect={true} className="p-8 bg-white/70 border-indigo-50/50 shadow-sm rounded-3xl">
+               <h2 className="text-xl font-black text-indigo-950 mb-4 flex items-center gap-2">
+                 <PlayCircle className="text-indigo-600" /> System Settings & Integration
+               </h2>
+               <form onSubmit={handleUpdateYoutubeLink} className="space-y-4">
+                  <div className="space-y-2">
+                     <label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Landing Page "Watch Demo" YouTube Link</label>
+                     <div className="flex flex-col sm:flex-row gap-4">
+                        <input 
+                          type="url" required
+                          placeholder="e.g. https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+                          className="flex-1 px-6 py-4 bg-white/80 border border-indigo-100/45 rounded-2xl focus:ring-2 focus:ring-accent-blue/20 outline-none text-sm font-semibold text-indigo-950 placeholder:text-gray-300 shadow-sm"
+                          value={youtubeLink}
+                          onChange={(e) => setYoutubeLink(e.target.value)}
+                        />
+                        <PillButton type="submit" disabled={isUpdatingLink} variant="primary" className="py-4 px-8 cursor-pointer justify-center text-center">
+                          {isUpdatingLink ? 'Updating...' : 'Save Settings'}
+                        </PillButton>
+                     </div>
+                  </div>
+               </form>
+            </GlassCard>
+         </div>
 
       </div>
 

@@ -23,7 +23,7 @@ const InternshipSchema = new mongoose.Schema({
   },
   type: {
     type: String,
-    enum: ['Pre-Placement Offer', '2 Months', '3 Months', '6 Months', 'Full-time'],
+    enum: ['Pre-Placement Offer', '2 Months', '3 Months', '6 Months', 'Full-time', 'Training'],
     default: '3 Months',
   },
   description: String,

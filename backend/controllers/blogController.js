@@ -9,8 +9,8 @@ const createBlog = async (req, res) => {
   try {
     const { title, content, images } = req.body;
     
-    // Auto-approve if Educator or Admin
-    const isApproved = ['Educator', 'Admin'].includes(req.user.role);
+    // Auto-approve if Admin
+    const isApproved = req.user.role === 'Admin';
 
     const blog = await Blog.create({
       title,

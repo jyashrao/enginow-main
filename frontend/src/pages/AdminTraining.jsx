@@ -4,10 +4,11 @@ import GlassCard from '../components/ui/GlassCard';
 import PillButton from '../components/ui/PillButton';
 import { 
   Target, Plus, Search, Edit, Trash2, 
-  Clock, CheckCircle, XCircle, ChevronRight, User 
+  Clock, CheckCircle, XCircle, ChevronRight, User, X 
 } from 'lucide-react';
 import toast, { Toaster } from 'react-hot-toast';
 import { fetchTrainings, fetchApplications, updateApplicationStatus, fetchAllUsers, createTraining, updateTraining, deleteTraining } from '../services/api';
+import { motion, AnimatePresence } from 'framer-motion';
 
 const AdminTraining = () => {
   const [trainings, setTrainings] = useState([]);
@@ -147,6 +148,8 @@ const AdminTraining = () => {
     }
   };
 
+  const filteredApplications = applications.filter(app => app && app.appliedFor && app.user);
+
   return (
     <StudentLayout>
       <Toaster position="top-right" />
@@ -221,13 +224,13 @@ const AdminTraining = () => {
                    </button>
                  ))}
                </div>
-               <div className="text-xs font-bold text-text-muted">Total Found: {applications.length}</div>
+               <div className="text-xs font-bold text-text-muted">Total Found: {filteredApplications.length}</div>
             </div>
 
             {/* Application List */}
             <div className="space-y-4">
                {isLoading ? [1,2,3].map(i => <div key={i} className="h-28 bg-gray-50 animate-pulse rounded-3xl"></div>) : 
-                 applications.filter(app => app && app.appliedFor && app.user).map(app => (
+                 filteredApplications.map(app => (
                    <GlassCard key={app._id} className="p-6 bg-white border-gray-100 shadow-soft group hover:border-accent-blue/30 transition-all">
                      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                         <div className="flex items-start gap-4">
@@ -254,10 +257,10 @@ const AdminTraining = () => {
                            <button className="p-2 text-gray-400 hover:text-accent-blue transition-all"><ChevronRight size={20}/></button>
                         </div>
                      </div>
-                   </GlassCard>
+                  </GlassCard>
                  ))
                }
-               {!isLoading && applications.length === 0 && (
+               {!isLoading && filteredApplications.length === 0 && (
                  <div className="py-20 text-center bg-gray-50 rounded-[2.5rem] border-2 border-dashed border-gray-100">
                     <p className="text-text-muted font-bold">No {appFilter.toLowerCase()} applications found.</p>
                  </div>

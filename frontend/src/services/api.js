@@ -389,8 +389,9 @@ export const updateCourseContent = async (id, data, token) => {
 /**
  * Educator: Get enrolled students progress
  */
-export const fetchEnrolledStudents = async (token) => {
-  const response = await fetch(`${API_URL}/educator-check/students`, {
+export const fetchEnrolledStudents = async (token, courseId = '') => {
+  const url = courseId ? `${API_URL}/educator-check/students?courseId=${courseId}` : `${API_URL}/educator-check/students`;
+  const response = await fetch(url, {
     headers: { 'Authorization': `Bearer ${token}` }
   });
   if (!response.ok) throw new Error('Failed to fetch student progress');
@@ -723,4 +724,121 @@ export const deleteResource = async (id, token) => {
     console.error("deleteResource Error:", error);
     throw error;
   }
-};
+};
+
+/**
+ * Admin: Fetch telemetry stats (HUD metrics)
+ */
+export const fetchAdminTelemetry = async (token) => {
+  try {
+    const response = await fetch(`${API_URL}/admin/telemetry`, {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    if (!response.ok) throw new Error('Failed to fetch telemetry data');
+    return await response.json();
+  } catch (error) {
+    console.error("fetchAdminTelemetry Error:", error);
+    throw error;
+  }
+};
+
+/**
+ * Admin: Fetch email subscriptions
+ */
+export const fetchAdminSubscriptions = async (token) => {
+  try {
+    const response = await fetch(`${API_URL}/admin/subscriptions`, {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    if (!response.ok) throw new Error('Failed to fetch subscription list');
+    return await response.json();
+  } catch (error) {
+    console.error("fetchAdminSubscriptions Error:", error);
+    throw error;
+  }
+};
+
+/**
+ * Newsletter / Waitlist Signup
+ */
+export const subscribeToNewsletter = async (email, courseId = 'Newsletter') => {
+  const response = await fetch(`${API_URL}/notify`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, courseId })
+  });
+  if (!response.ok) {
+    const errorData = await response.json();
+    throw new Error(errorData.error || 'Subscription failed');
+  }
+  return await response.json();
+};
+
+/**
+ * Global Settings Retrieval & Update
+ */
+export const fetchSetting = async (key) => {
+  try {
+    const response = await fetch(`${API_URL}/settings/${key}`);
+    if (!response.ok) throw new Error('Failed to load setting');
+    return await response.json();
+  } catch (error) {
+    console.error("fetchSetting Error:", error);
+    throw error;
+  }
+};
+
+export const updateSetting = async (key, value, token) => {
+  try {
+    const response = await fetch(`${API_URL}/settings/${key}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({ value })
+    });
+    if (!response.ok) throw new Error('Failed to update setting');
+    return await response.json();
+  } catch (error) {
+    console.error("updateSetting Error:", error);
+    throw error;
+  }
+};
+
+/**
+ * Public Live Stats Counters
+ */
+export const fetchLiveCounters = async () => {
+  try {
+    const response = await fetch(`${API_URL}/auth/live-counters`);
+    if (!response.ok) throw new Error('Failed to fetch live counters');
+    return await response.json();
+  } catch (error) {
+    console.error("fetchLiveCounters Error:", error);
+    throw error;
+  }
+};
+
+/**
+ * Course Enrollment
+ */
+export const enrollInCourse = async (courseId, token) => {
+  try {
+    const response = await fetch(`${API_URL}/courses/${courseId}/enroll`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      }
+    });
+    if (!response.ok) {
+      const err = await response.json();
+      throw new Error(err.message || 'Failed to enroll');
+    }
+    return await response.json();
+  } catch (error) {
+    console.error("enrollInCourse Error:", error);
+    throw error;
+  }
+};

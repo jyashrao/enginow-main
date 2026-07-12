@@ -37,7 +37,7 @@ const WriteBlog = () => {
     
     try {
       await createBlog(formData, token);
-      const successMsg = userInfo.role === 'Educator' ? "Published instantly!" : "Submitted for admin review.";
+      const successMsg = ['Educator', 'Admin'].includes(userInfo.role) ? "Published instantly!" : "Submitted for admin review.";
       toast.success(`Success! ${successMsg}`, { id: loading });
       setFormData({ title: '', content: '', images: [] });
     } catch (err) {
@@ -61,7 +61,7 @@ const WriteBlog = () => {
               </h1>
               <p className="text-text-muted font-medium mt-1">Share your knowledge with the community.</p>
            </div>
-           {userInfo.role === 'Educator' && (
+           {['Educator', 'Admin'].includes(userInfo.role) && (
              <div className="flex items-center gap-2 bg-green-50 text-green-700 px-4 py-2 rounded-2xl text-xs font-black border border-green-100">
                 <CheckCircle size={16} /> Direct Publishing Active
              </div>
