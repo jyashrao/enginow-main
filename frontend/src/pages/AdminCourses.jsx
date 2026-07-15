@@ -116,10 +116,15 @@ const AdminCourses = () => {
       }
   };
 
-  const filteredCourses = courses.filter(c => 
-    c.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    c.instructor.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredCourses = courses.filter(c => {
+    const instructorName = typeof c.instructor === 'object' && c.instructor !== null
+      ? c.instructor.name || ''
+      : c.instructor || '';
+    return (
+      c.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      instructorName.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  });
 
   return (
     <StudentLayout>
@@ -171,7 +176,11 @@ const AdminCourses = () => {
               </div>
               
               <h3 className="text-lg font-bold text-text-main mb-1 line-clamp-1">{course.title}</h3>
-              <p className="text-xs text-text-muted font-medium mb-4">{course.instructor}</p>
+              <p className="text-xs text-text-muted font-medium mb-4">
+                {typeof course.instructor === 'object' && course.instructor !== null 
+                  ? course.instructor.name 
+                  : course.instructor || 'Unknown Instructor'}
+              </p>
               
               <div className="flex flex-wrap gap-2 mb-6">
                 <span className="text-[9px] font-black uppercase px-2 py-1 bg-gray-100 text-text-muted rounded-md flex items-center gap-1"><Layers size={10}/> {course.category}</span>
