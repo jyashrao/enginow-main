@@ -13,6 +13,30 @@ import { fetchCourses, fetchInternships, fetchMyOffers, fetchMyCertificates, fet
 import LearningRoadmap from '../components/sections/LearningRoadmap';
 import { motion, AnimatePresence } from 'framer-motion';
 
+const getYoutubeThumbnail = (course) => {
+  if (!course) return null;
+  let url = course.youtubeUrl;
+  if (!url && course.modules && course.modules.length > 0) {
+    for (const module of course.modules) {
+      if (module.lectures && module.lectures.length > 0) {
+        const firstVideoLecture = module.lectures.find(lec => lec.videoUrl);
+        if (firstVideoLecture) {
+          url = firstVideoLecture.videoUrl;
+          break;
+        }
+      }
+    }
+  }
+  if (!url) return null;
+  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=|shorts\/)([^#\&\?]*).*/;
+  const match = url.match(regExp);
+  if (match && match[2].length === 11) {
+    const videoId = match[2];
+    return `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+  }
+  return null;
+};
+
 const StudentDashboard = () => {
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(true);
@@ -331,11 +355,16 @@ const StudentDashboard = () => {
                 className="w-[260px] md:w-[310px] shrink-0 snap-start bg-white/70 border border-indigo-50/50 hover:border-indigo-200 hover:shadow-md transition-all cursor-pointer p-5"
               >
                 <div className="w-full aspect-video bg-gradient-to-br from-indigo-50/50 to-purple-50/50 rounded-xl mb-4 flex items-center justify-center text-xl font-bold text-indigo-600/5 shrink-0 overflow-hidden relative border border-indigo-50/40">
-                  {item.image && !item.image.includes('thumbnail') ? (
-                    <img src={item.image} alt={item.title} className="w-full h-full object-cover" />
-                  ) : (
-                    <span className="text-indigo-700 text-sm font-black uppercase tracking-wider">{item.category}</span>
-                  )}
+                  {(() => {
+                    const ytThumbnail = getYoutubeThumbnail(item);
+                    if (ytThumbnail) {
+                      return <img src={ytThumbnail} alt={item.title} className="w-full h-full object-cover" />;
+                    } else if (item.image) {
+                      return <img src={item.image} alt={item.title} className="w-full h-full object-cover" />;
+                    } else {
+                      return <span className="text-indigo-700 text-sm font-black uppercase tracking-wider">{item.category}</span>;
+                    }
+                  })()}
                   {item.tag && <span className="absolute top-2.5 left-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider text-white shadow-sm">{item.tag}</span>}
                 </div>
                 
